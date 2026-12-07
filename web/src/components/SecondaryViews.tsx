@@ -30,6 +30,7 @@ export function WorkOrdersView({
   onPatch: (id: string, status: string) => void;
 }) {
   const [filter, setFilter] = useState<"all" | "open" | "verified">("all");
+  const [clickedWo, setClickedWo] = useState<Record<string, string>>({});
 
   const draftOrApproved = workOrders.filter((w) => w.status === "draft" || w.status === "approved");
   const inField = workOrders.filter((w) => w.status === "assigned" || w.status === "in_progress" || w.status === "completed");
@@ -176,18 +177,32 @@ export function WorkOrdersView({
                 <div className="flex gap-1.5">
                   {w.status === "draft" && (
                     <button
-                      onClick={() => onPatch(w.id, "approved")}
-                      className="px-2.5 py-1 rounded-full bg-[#001D39] text-white font-medium hover:bg-[#0A4174]"
+                      onClick={() => {
+                        setClickedWo((prev) => ({ ...prev, [w.id]: "approved" }));
+                        onPatch(w.id, "approved");
+                      }}
+                      className={`px-2.5 py-1 rounded-full font-medium ${
+                        clickedWo[w.id] === "approved"
+                          ? "bg-teal-100 text-teal-800 border border-teal-300"
+                          : "bg-[#001D39] text-white hover:bg-[#0A4174]"
+                      }`}
                     >
-                      Approve
+                      {clickedWo[w.id] === "approved" ? "✓ Approved" : "Approve"}
                     </button>
                   )}
                   {(w.status === "approved" || w.status === "assigned") && (
                     <button
-                      onClick={() => onPatch(w.id, "completed")}
-                      className="px-2.5 py-1 rounded-full bg-teal-600 text-white font-medium hover:bg-teal-700"
+                      onClick={() => {
+                        setClickedWo((prev) => ({ ...prev, [w.id]: "completed" }));
+                        onPatch(w.id, "completed");
+                      }}
+                      className={`px-2.5 py-1 rounded-full font-medium ${
+                        clickedWo[w.id] === "completed"
+                          ? "bg-teal-100 text-teal-800 border border-teal-300"
+                          : "bg-teal-600 text-white hover:bg-teal-700"
+                      }`}
                     >
-                      Complete
+                      {clickedWo[w.id] === "completed" ? "✓ Completed" : "Complete"}
                     </button>
                   )}
                 </div>
@@ -212,6 +227,7 @@ export function GISView({
   onResolve: (consumerId: string, action: "accept" | "field_check") => void;
 }) {
   const [filter, setFilter] = useState<"mismatches" | "all" | "field_check">("mismatches");
+  const [resolvedLocal, setResolvedLocal] = useState<Record<string, "accept" | "field_check">>({});
   const autoCorrected = phaseMap.filter((p) => p.gis_status === "auto_corrected").length;
   const fieldCheck = phaseMap.filter((p) => p.gis_status === "field_check").length;
   const accepted = phaseMap.filter((p) => p.gis_status === "accepted").length;
@@ -337,16 +353,30 @@ export function GISView({
                   </td>
                   <td className="py-2.5 px-3 text-right space-x-1.5">
                     <button
-                      onClick={() => onResolve(p.consumer_id, "accept")}
-                      className="px-2.5 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded-full font-medium"
+                      onClick={() => {
+                        setResolvedLocal((prev) => ({ ...prev, [p.consumer_id]: "accept" }));
+                        onResolve(p.consumer_id, "accept");
+                      }}
+                      className={`px-2.5 py-1 rounded-full font-medium ${
+                        resolvedLocal[p.consumer_id] === "accept" || p.gis_status === "accepted"
+                          ? "bg-teal-100 text-teal-800 border border-teal-300"
+                          : "bg-teal-600 hover:bg-teal-700 text-white"
+                      }`}
                     >
-                      Accept
+                      {resolvedLocal[p.consumer_id] === "accept" || p.gis_status === "accepted" ? "✓ Accepted" : "Accept"}
                     </button>
                     <button
-                      onClick={() => onResolve(p.consumer_id, "field_check")}
-                      className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-full font-medium"
+                      onClick={() => {
+                        setResolvedLocal((prev) => ({ ...prev, [p.consumer_id]: "field_check" }));
+                        onResolve(p.consumer_id, "field_check");
+                      }}
+                      className={`px-2.5 py-1 rounded-full font-medium ${
+                        resolvedLocal[p.consumer_id] === "field_check"
+                          ? "bg-amber-100 text-amber-800 border border-amber-300"
+                          : "bg-amber-500 hover:bg-amber-600 text-white"
+                      }`}
                     >
-                      Field Check
+                      {resolvedLocal[p.consumer_id] === "field_check" ? "✓ Sent to Field" : "Field Check"}
                     </button>
                   </td>
                 </tr>
@@ -369,6 +399,7 @@ export function ReportsView({
   onExportCsv: () => void;
 }) {
   const [bandFilter, setBandFilter] = useState<"all" | "red" | "amber" | "green">("all");
+  const [downloaded, setDownloaded] = useState(false);
   const previewRows = bandFilter === "all" ? ranked : ranked.filter((d) => d.band === bandFilter);
 
   return (
@@ -447,10 +478,16 @@ export function ReportsView({
               <Printer className="w-3.5 h-3.5" /> Print / PDF
             </button>
             <button
-              onClick={onExportCsv}
-              className="px-4 py-2 bg-[#001D39] hover:bg-[#0A4174] text-white rounded-full text-xs flex items-center gap-1.5 font-semibold shadow-sm"
+              onClick={() => {
+                onExportCsv();
+                setDownloaded(true);
+                setTimeout(() => setDownloaded(false), 2500);
+              }}
+              className={`px-4 py-2 rounded-full text-xs flex items-center gap-1.5 font-semibold shadow-sm ${
+                downloaded ? "bg-teal-600 text-white" : "bg-[#001D39] hover:bg-[#0A4174] text-white"
+              }`}
             >
-              <Download className="w-3.5 h-3.5" /> Download CSV ({previewRows.length} rows)
+              <Download className="w-3.5 h-3.5" /> {downloaded ? "✓ Downloaded CSV" : `Download CSV (${previewRows.length} rows)`}
             </button>
           </div>
         </div>

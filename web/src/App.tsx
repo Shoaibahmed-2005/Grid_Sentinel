@@ -102,6 +102,7 @@ export default function App() {
   const [toast, setToast] = useState<{ title: string; detail: string } | null>(null);
   const [demoStep, setDemoStep] = useState<number>(1);
   const [showGuide, setShowGuide] = useState(true);
+  const [approvedDtId, setApprovedDtId] = useState<string | null>(null);
 
   const notify = (title: string, detail: string) => {
     setToast({ title, detail });
@@ -184,6 +185,7 @@ export default function App() {
     onSuccess: (wo) => {
       qc.invalidateQueries({ queryKey: ["workorders"] });
       qc.invalidateQueries({ queryKey: ["kpis"] });
+      setApprovedDtId(plan?.dt_id ?? null);
       setDemoStep((s) => Math.max(s, 4));
       notify(
         `Work Order ${wo?.id ?? ""} Approved`,
@@ -781,19 +783,38 @@ export default function App() {
               </div>
               <div className="flex items-center gap-2.5">
                 <button
-                  onClick={() => planMut.mutate(dtDetail.id)}
+                  onClick={() => {
+                    setApprovedDtId(null);
+                    planMut.mutate(dtDetail.id);
+                  }}
                   disabled={planMut.isPending}
-                  className="px-4 py-2 rounded-xl bg-[#001D39] hover:bg-[#0A4174] text-white text-xs font-semibold shadow-sm transition"
+                  className={`px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition ${
+                    plan?.dt_id === dtDetail.id
+                      ? "bg-[#0A4174] hover:bg-[#001D39] text-white ring-2 ring-[#7BBDE8]/50"
+                      : "bg-[#001D39] hover:bg-[#0A4174] text-white"
+                  }`}
                 >
-                  {planMut.isPending ? "Optimising..." : "Generate Plan"}
+                  {planMut.isPending
+                    ? "Optimising..."
+                    : plan?.dt_id === dtDetail.id
+                    ? "✓ Plan Generated (Re-run)"
+                    : "Generate Plan"}
                 </button>
                 {plan && (
                   <button
                     onClick={() => approveMut.mutate()}
-                    disabled={approveMut.isPending}
-                    className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm transition"
+                    disabled={approveMut.isPending || approvedDtId === dtDetail.id}
+                    className={`px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition ${
+                      approvedDtId === dtDetail.id
+                        ? "bg-teal-100 text-teal-800 border border-teal-300 cursor-default"
+                        : "bg-teal-600 hover:bg-teal-700 text-white"
+                    }`}
                   >
-                    {approveMut.isPending ? "Approving..." : "Approve Work Order"}
+                    {approveMut.isPending
+                      ? "Approving..."
+                      : approvedDtId === dtDetail.id
+                      ? "✓ Work Order Approved"
+                      : "Approve Work Order"}
                   </button>
                 )}
               </div>
