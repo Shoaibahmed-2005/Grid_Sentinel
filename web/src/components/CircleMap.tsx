@@ -80,7 +80,7 @@ export function CircleMap({
       <div ref={containerRef} className="w-full h-full" />
 
       {/* Top-left floating band summary pill (Inspiration 4) */}
-      <div className="absolute top-3 left-12 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full text-[11px] font-medium flex items-center gap-3 shadow-sm border border-[#BDD8E9]/80">
+      <div className="absolute top-3 left-12 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-3.5 shadow-sm border border-[#BDD8E9]/80">
         <span className="flex items-center gap-1.5 text-slate-700">
           <span className="w-2.5 h-2.5 rounded-full bg-red-600 inline-block" /> {redCount} Red
         </span>

@@ -426,91 +426,101 @@ export default function App() {
 
       {/* Demo Director Bar */}
       {directorOpen && role === "admin" && (
-        <div className="bg-[#001D39] text-slate-100 px-6 py-2.5 flex flex-wrap items-center gap-2 text-xs border-b border-[#0A4174]">
-          <span className="font-semibold text-[#7BBDE8] uppercase tracking-wider text-[11px] mr-1">Demo Director</span>
-          <button
-            onClick={() => clockMut.mutate({ action: "play" })}
-            title="Start streaming 15-min intervals forward"
-            className={`px-2.5 py-1 rounded-full flex items-center gap-1 transition font-medium ${
-              isPlaying ? "bg-teal-600 text-white ring-2 ring-teal-300" : "bg-[#0A4174] hover:bg-[#49769F]"
-            }`}
-          >
-            <Play className="w-3 h-3" /> {isPlaying ? "Playing..." : "Play"}
-          </button>
-          <button
-            onClick={() => clockMut.mutate({ action: "pause" })}
-            title="Pause simulation clock"
-            className={`px-2.5 py-1 rounded-full flex items-center gap-1 transition font-medium ${
-              !isPlaying ? "bg-white/20 text-white border border-white/30" : "bg-[#0A4174] hover:bg-[#49769F]"
-            }`}
-          >
-            <Pause className="w-3 h-3" /> Pause
-          </button>
-          <button
-            onClick={() => clockMut.mutate({ action: "speed", speed: simSpeed === 600 ? 1 : 600 })}
-            title="Toggle replay speed between 1× and 600×"
-            className={`px-2.5 py-1 rounded-full font-medium transition ${
-              simSpeed === 600 ? "bg-[#7BBDE8] text-[#001D39] font-bold" : "bg-white/10 hover:bg-white/20"
-            }`}
-          >
-            {simSpeed}× Speed
-          </button>
-          <button onClick={() => clockMut.mutate({ action: "jump", target: "09:00" })} title="Jump clock to 09:00 UTC (morning alert)" className="px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-full">09:00</button>
-          <button onClick={() => clockMut.mutate({ action: "jump", target: "18:00" })} title="Jump clock to 18:00 UTC (evening peak)" className="px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-full">18:00 Peak</button>
-          <button
-            onClick={() => clockMut.mutate({ action: "jump", target: "next_morning" })}
-            title="Advance +24h to auto-verify completed work orders"
-            className="px-3 py-1 bg-teal-600 hover:bg-teal-500 rounded-full font-semibold text-white"
-          >
-            Next Morning (Verify)
-          </button>
+        <div className="bg-[#001D39] text-slate-100 px-6 py-3.5 flex flex-wrap items-center gap-3 text-[13px] border-b border-[#0A4174] shadow-md">
+          <div className="flex items-center gap-2 pr-3 border-r border-slate-700">
+            <Sliders className="w-4 h-4 text-[#7BBDE8]" />
+            <span className="font-bold text-[#7BBDE8] uppercase tracking-wider text-xs">Demo Director</span>
+          </div>
 
-          <span className="text-slate-500 mx-1">|</span>
-          <span className="text-[11px] text-slate-400">Scenarios:</span>
-          <button
-            onClick={() => scenarioMut.mutate("heatwave")}
-            title="Stress DT-0457 to 124.2% load & 118.4°C hot-spot"
-            className={`px-2.5 py-1 rounded-full border transition ${
-              activeScenario === "heatwave"
-                ? "bg-red-600 text-white border-red-400 font-semibold"
-                : "bg-red-500/20 hover:bg-red-500/35 text-red-200 border-red-400/30"
-            }`}
-          >
-            Heatwave
-          </button>
-          <button
-            onClick={() => scenarioMut.mutate("cloudy_afternoon")}
-            title="Drop midday solar reverse-flow on DT-0318"
-            className={`px-2.5 py-1 rounded-full transition ${
-              activeScenario === "cloudy_afternoon" ? "bg-[#4E8EA2] text-white font-semibold" : "bg-white/10 hover:bg-white/20"
-            }`}
-          >
-            Cloudy
-          </button>
-          <button
-            onClick={() => scenarioMut.mutate("ev_surge")}
-            title="Spike EV + AC evening load on DT-0912 to 121%"
-            className={`px-2.5 py-1 rounded-full border transition ${
-              activeScenario === "ev_surge"
-                ? "bg-amber-500 text-[#001D39] border-amber-300 font-semibold"
-                : "bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border-amber-400/30"
-            }`}
-          >
-            EV Surge
-          </button>
-          <button
-            onClick={() => scenarioMut.mutate("lineman_completes")}
-            title="Simulate lineman moving 6 connections R → B in the field"
-            className="px-3 py-1 bg-[#4E8EA2] hover:bg-[#6EA2B3] rounded-full font-semibold text-white"
-          >
-            Lineman Completes
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => clockMut.mutate({ action: "play" })}
+              title="Start streaming 15-min intervals forward"
+              className={`px-3.5 py-1.5 rounded-full flex items-center gap-1.5 transition font-semibold ${
+                isPlaying ? "bg-teal-600 text-white ring-2 ring-teal-300" : "bg-[#0A4174] hover:bg-[#49769F]"
+              }`}
+            >
+              <Play className="w-3.5 h-3.5" /> {isPlaying ? "Playing..." : "Play"}
+            </button>
+            <button
+              onClick={() => clockMut.mutate({ action: "pause" })}
+              title="Pause simulation clock"
+              className={`px-3.5 py-1.5 rounded-full flex items-center gap-1.5 transition font-semibold ${
+                !isPlaying ? "bg-white/20 text-white border border-white/30" : "bg-[#0A4174] hover:bg-[#49769F]"
+              }`}
+            >
+              <Pause className="w-3.5 h-3.5" /> Pause
+            </button>
+            <button
+              onClick={() => clockMut.mutate({ action: "speed", speed: simSpeed === 600 ? 1 : 600 })}
+              title="Toggle replay speed between 1× and 600×"
+              className={`px-3.5 py-1.5 rounded-full font-semibold transition ${
+                simSpeed === 600 ? "bg-[#7BBDE8] text-[#001D39] font-bold" : "bg-white/10 hover:bg-white/20"
+              }`}
+            >
+              {simSpeed}× Speed
+            </button>
+            <button onClick={() => clockMut.mutate({ action: "jump", target: "09:00" })} title="Jump clock to 09:00 UTC (morning alert)" className="px-3.5 py-1.5 bg-white/10 hover:bg-white/20 rounded-full font-medium">09:00</button>
+            <button onClick={() => clockMut.mutate({ action: "jump", target: "18:00" })} title="Jump clock to 18:00 UTC (evening peak)" className="px-3.5 py-1.5 bg-white/10 hover:bg-white/20 rounded-full font-medium">18:00 Peak</button>
+            <button
+              onClick={() => clockMut.mutate({ action: "jump", target: "next_morning" })}
+              title="Advance +24h to auto-verify completed work orders"
+              className="px-4 py-1.5 bg-teal-600 hover:bg-teal-500 rounded-full font-semibold text-white shadow-sm"
+            >
+              Next Morning (Verify)
+            </button>
+          </div>
+
+          <div className="h-5 w-px bg-slate-700 hidden xl:block" />
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-slate-300 font-medium">Scenarios:</span>
+            <button
+              onClick={() => scenarioMut.mutate("heatwave")}
+              title="Stress DT-0457 to 124.2% load & 118.4°C hot-spot"
+              className={`px-3.5 py-1.5 rounded-full border transition font-medium ${
+                activeScenario === "heatwave"
+                  ? "bg-red-600 text-white border-red-400 font-semibold"
+                  : "bg-red-500/20 hover:bg-red-500/35 text-red-200 border-red-400/30"
+              }`}
+            >
+              Heatwave
+            </button>
+            <button
+              onClick={() => scenarioMut.mutate("cloudy_afternoon")}
+              title="Drop midday solar reverse-flow on DT-0318"
+              className={`px-3.5 py-1.5 rounded-full transition font-medium ${
+                activeScenario === "cloudy_afternoon" ? "bg-[#4E8EA2] text-white font-semibold" : "bg-white/10 hover:bg-white/20"
+              }`}
+            >
+              Cloudy
+            </button>
+            <button
+              onClick={() => scenarioMut.mutate("ev_surge")}
+              title="Spike EV + AC evening load on DT-0912 to 121%"
+              className={`px-3.5 py-1.5 rounded-full border transition font-medium ${
+                activeScenario === "ev_surge"
+                  ? "bg-amber-500 text-[#001D39] border-amber-300 font-semibold"
+                  : "bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border-amber-400/30"
+              }`}
+            >
+              EV Surge
+            </button>
+            <button
+              onClick={() => scenarioMut.mutate("lineman_completes")}
+              title="Simulate lineman moving 6 connections R → B in the field"
+              className="px-4 py-1.5 bg-[#4E8EA2] hover:bg-[#6EA2B3] rounded-full font-semibold text-white"
+            >
+              Lineman Completes
+            </button>
+          </div>
+
           <button
             onClick={() => scenarioMut.mutate("reset")}
             title="Reset all 120 DTs and work orders to initial 09:00 seed"
-            className="ml-auto px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-full flex items-center gap-1"
+            className="ml-auto px-3.5 py-1.5 bg-white/10 hover:bg-white/20 rounded-full flex items-center gap-1.5 font-medium"
           >
-            <RotateCcw className="w-3 h-3" /> Reset
+            <RotateCcw className="w-3.5 h-3.5" /> Reset
           </button>
         </div>
       )}
@@ -519,12 +529,17 @@ export default function App() {
       <main className="p-5 space-y-5 flex-1 max-w-[1600px] w-full mx-auto">
         {/* 5-Step Judge Walkthrough Strip */}
         {showGuide && (
-          <div className="bento-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-white/95 to-[#e8f1f8]/95">
-            <div className="flex items-center gap-2 text-xs">
-              <Sparkles className="w-4 h-4 text-[#0A4174]" />
-              <span className="font-bold text-[#001D39]">Judge Demo Guide (DT-0457 Closed Loop):</span>
+          <div className="bento-card px-5 py-4 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-white/95 to-[#e8f1f8]/95">
+            <div className="flex items-center gap-2.5 text-sm">
+              <div className="p-1.5 rounded-lg bg-[#0A4174]/10 text-[#0A4174]">
+                <Sparkles className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="font-bold text-[#001D39]">Judge Demo Guide — DT-0457 Closed-Loop Story</div>
+                <div className="text-xs text-[#49769F]">Click each step in order to watch DT-0457 go from Red to Verified Green</div>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
               {[
                 { n: 1, label: "1. Inspect Red DT-0457", action: () => { setSelectedDtId("DT-0457"); setTab("dt"); setDemoStep(2); } },
                 { n: 2, label: "2. Generate Plan", action: () => { setSelectedDtId("DT-0457"); setTab("dt"); planMut.mutate("DT-0457"); } },
@@ -535,12 +550,12 @@ export default function App() {
                 <button
                   key={st.n}
                   onClick={st.action}
-                  className={`px-2.5 py-1 rounded-full font-medium transition border ${
+                  className={`px-3.5 py-2 rounded-full font-semibold transition border ${
                     demoStep > st.n
-                      ? "bg-teal-100 text-teal-800 border-teal-200"
+                      ? "bg-teal-100 text-teal-800 border-teal-300"
                       : demoStep === st.n
                       ? "bg-[#001D39] text-white border-[#001D39] shadow-sm"
-                      : "bg-white text-[#49769F] border-[#BDD8E9] hover:border-[#0A4174]"
+                      : "bg-white text-[#49769F] border-[#BDD8E9] hover:border-[#0A4174] hover:text-[#001D39]"
                   }`}
                 >
                   {demoStep > st.n ? `✓ ${st.label}` : st.label}
@@ -551,9 +566,9 @@ export default function App() {
         )}
         {/* Live Alert Ticker (Inspiration 4) */}
         {ranked[0]?.band === "red" && tab === "overview" && (
-          <div className="bento-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-red-500">
-            <div className="flex items-center gap-2.5 text-xs">
-              <span className="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold uppercase text-[10px]">Live Alert</span>
+          <div className="bento-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-red-500">
+            <div className="flex items-center gap-3 text-[13px]">
+              <span className="px-2.5 py-1 rounded-full bg-red-100 text-red-700 font-bold uppercase text-[11px]">Live Alert</span>
               <span className="font-medium text-[#001D39]">
                 <strong>{ranked[0].id}</strong> ({ranked[0].feeder_id}) projected at{" "}
                 <strong>{ranked[0].pct_rating}%</strong> load ({ranked[0].hotspot_c} °C hot-spot) during evening peak.
@@ -564,7 +579,7 @@ export default function App() {
                 setSelectedDtId(ranked[0].id);
                 setTab("dt");
               }}
-              className="text-xs font-semibold text-[#0A4174] hover:text-[#001D39] flex items-center gap-1"
+              className="px-3.5 py-1.5 rounded-full bg-[#e8f1f8] hover:bg-[#BDD8E9]/60 text-xs font-semibold text-[#001D39] flex items-center gap-1.5"
             >
               Open Optimiser <ArrowRight className="w-3.5 h-3.5" />
             </button>
