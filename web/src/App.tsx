@@ -17,7 +17,6 @@ import {
   ShieldCheck,
   Sliders,
   Sun,
-  Zap,
 } from "lucide-react";
 import { API_BASE, api, type PlanResponse } from "./api";
 import {
@@ -218,9 +217,11 @@ export default function App() {
       <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-[#BDD8E9] px-5 py-2.5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#001D39] to-[#0A4174] flex items-center justify-center shadow-sm">
-              <Zap className="w-4 h-4 text-[#7BBDE8]" />
-            </div>
+            <img
+              src="/logo-icon.png"
+              alt="GridSentinel Logo"
+              className="w-9 h-9 rounded-xl object-cover shadow-sm border border-[#BDD8E9]/60"
+            />
             <div>
               <div className="font-bold text-sm tracking-tight text-[#001D39]">GridSentinel</div>
               <div className="text-[10px] font-medium text-[#49769F] uppercase tracking-wider">Anna Nagar Circle</div>

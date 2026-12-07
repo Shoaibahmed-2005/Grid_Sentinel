@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/gridsentinel-banner.png" alt="GridSentinel Brand Banner" width="520" />
+</p>
+
 # ⚡ GridSentinel
 
 **A zero-hardware guardian for every distribution transformer, built on India's smart meters.**
