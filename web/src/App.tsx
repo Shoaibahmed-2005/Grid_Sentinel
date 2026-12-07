@@ -307,21 +307,21 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Top Frosted Header Bar (Inspirations 3 & 4) */}
-      <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-[#BDD8E9] px-5 py-2.5 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2.5">
+      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#BDD8E9] px-6 py-3 flex flex-wrap xl:flex-nowrap items-center justify-between gap-3">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <img
               src="/logo-icon.png"
               alt="GridSentinel Logo"
-              className="w-9 h-9 rounded-xl object-cover shadow-sm border border-[#BDD8E9]/60"
+              className="w-10 h-10 rounded-xl object-cover shadow-sm border border-[#BDD8E9]/60"
             />
             <div>
-              <div className="font-bold text-sm tracking-tight text-[#001D39]">GridSentinel</div>
-              <div className="text-[10px] font-medium text-[#49769F] uppercase tracking-wider">Anna Nagar Circle</div>
+              <div className="font-bold text-base leading-tight tracking-tight text-[#001D39]">GridSentinel</div>
+              <div className="text-[11px] font-semibold text-[#49769F] uppercase tracking-wider">Anna Nagar Circle</div>
             </div>
           </div>
 
-          <nav className="hidden md:flex items-center gap-1 bg-[#e8f1f8] p-1 rounded-xl border border-[#BDD8E9]/70 text-xs">
+          <nav className="hidden md:flex items-center gap-1 bg-[#e8f1f8] p-1 rounded-xl border border-[#BDD8E9]/70 text-[13px]">
             {[
               { id: "overview", label: "Overview", icon: LayoutGrid },
               { id: "dt", label: "Transformers", icon: Activity },
@@ -335,13 +335,13 @@ export default function App() {
                 <button
                   key={item.id}
                   onClick={() => setTab(item.id as Tab)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-lg whitespace-nowrap transition-all ${
                     active
-                      ? "bg-[#001D39] text-white font-medium shadow-sm"
-                      : "text-[#49769F] hover:text-[#001D39] hover:bg-white/60"
+                      ? "bg-[#001D39] text-white font-semibold shadow-sm"
+                      : "text-[#49769F] hover:text-[#001D39] hover:bg-white/70 font-medium"
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className="w-4 h-4 shrink-0" />
                   {item.label}
                 </button>
               );
@@ -349,31 +349,31 @@ export default function App() {
           </nav>
         </div>
 
-        {/* Search + Live Status + Clock (Inspiration 4) */}
-        <div className="flex items-center gap-3 text-xs">
+        {/* Search + Live Status + Clock + Controls */}
+        <div className="flex items-center gap-2 text-xs shrink-0">
           <div className="relative hidden sm:block">
             <Search className="w-3.5 h-3.5 text-[#49769F] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search DT-0457, feeder..."
-              className="pl-8 pr-3 py-1.5 w-48 rounded-full bg-[#f1f6fa] border border-[#BDD8E9] text-xs text-[#001D39] placeholder-[#6EA2B3] focus:outline-none focus:ring-2 focus:ring-[#4E8EA2]"
+              placeholder="Search DT-0457..."
+              className="pl-8 pr-3 py-2 w-36 2xl:w-48 rounded-full bg-[#f1f6fa] border border-[#BDD8E9] text-xs text-[#001D39] placeholder-[#6EA2B3] focus:outline-none focus:ring-2 focus:ring-[#4E8EA2]"
             />
           </div>
 
           <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-medium border ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full font-semibold border whitespace-nowrap ${
               wsConnected
                 ? "bg-teal-50 text-teal-800 border-teal-200"
-                : "bg-slate-50 text-slate-500 border-slate-200"
+                : "bg-slate-50 text-slate-600 border-slate-200"
             }`}
           >
-            <span className={`w-1.5 h-1.5 rounded-full ${wsConnected ? "bg-teal-500 animate-pulse" : "bg-slate-400"}`} />
+            <span className={`w-2 h-2 rounded-full ${wsConnected ? "bg-teal-500 animate-pulse" : "bg-slate-400"}`} />
             {wsConnected ? "Live" : "Sync"}
           </span>
 
-          <div className="hidden lg:flex items-center gap-1.5 bg-[#f1f6fa] border border-[#BDD8E9] px-3 py-1.5 rounded-full font-mono text-[11px] text-[#001D39] tabular-nums">
+          <div className="hidden lg:flex items-center gap-1.5 bg-[#f1f6fa] border border-[#BDD8E9] px-3 py-2 rounded-full font-mono text-xs text-[#001D39] tabular-nums whitespace-nowrap">
             <Clock className="w-3.5 h-3.5 text-[#49769F]" />
             {formatIstClock(kpis?.sim_clock)}
           </div>
@@ -382,7 +382,7 @@ export default function App() {
             <button
               onClick={() => setDirectorOpen((v) => !v)}
               title="Toggle Simulation & Scenario Controls"
-              className={`px-3 py-1.5 rounded-full font-medium flex items-center gap-1.5 border transition ${
+              className={`px-3.5 py-2 rounded-full font-semibold flex items-center gap-1.5 border whitespace-nowrap transition ${
                 directorOpen
                   ? "bg-[#0A4174] text-white border-[#0A4174]"
                   : "bg-white text-[#0A4174] border-[#BDD8E9]"
@@ -396,7 +396,7 @@ export default function App() {
           <button
             onClick={() => setShowGuide((v) => !v)}
             title="Show 5-Step Judge Walkthrough"
-            className={`px-2.5 py-1.5 rounded-full font-medium flex items-center gap-1 border transition ${
+            className={`px-3 py-2 rounded-full font-semibold flex items-center gap-1.5 border whitespace-nowrap transition ${
               showGuide ? "bg-teal-50 text-teal-800 border-teal-200" : "bg-white text-[#49769F] border-[#BDD8E9]"
             }`}
           >
@@ -416,7 +416,7 @@ export default function App() {
                   : "DISCOM Engineer operational view (Demo Director hidden)."
               );
             }}
-            className="border border-[#BDD8E9] rounded-full px-2.5 py-1.5 text-xs bg-white font-medium text-[#001D39]"
+            className="border border-[#BDD8E9] rounded-full px-3 py-2 text-xs bg-white font-semibold text-[#001D39]"
           >
             <option value="admin">Admin (Demo)</option>
             <option value="engineer">Engineer</option>
