@@ -12,8 +12,8 @@
 
 ## 🌐 Live Demo & Links
 
-- **Control Room Dashboard (Vercel):** _Pending deployment — link will be added here_
-- **Backend API & OpenAPI Docs (Render/Railway):** _Pending deployment — link will be added here_
+- **Control Room Dashboard (Vercel):** https://grid-sentinel-three.vercel.app/
+- **Backend API & OpenAPI Docs (Render):** https://gridsentinel-api.onrender.com/docs (`https://gridsentinel-api.onrender.com`)
 - **Demo Video (3–5 min):** _Pending upload_
 
 ---
