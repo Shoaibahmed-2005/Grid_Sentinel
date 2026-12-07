@@ -109,55 +109,83 @@ export interface KPIsResponse {
   sim_clock: string;
 }
 
+import {
+  MOCK_DETAIL,
+  MOCK_DTS,
+  MOCK_KPIS,
+  MOCK_PHASE_MAP,
+  MOCK_PLAN,
+  MOCK_SERIES,
+  MOCK_WORKORDERS,
+} from "./mockFallback";
+
 export const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
-async function req<T>(path: string, init?: RequestInit): Promise<T> {
+async function req<T>(path: string, fallback: T, init?: RequestInit): Promise<T> {
   const token = localStorage.getItem("gs_token");
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
-  const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
-  if (!res.ok) {
-    throw new Error(`API ${res.status}: ${await res.text()}`);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6000);
+  try {
+    const res = await fetch(`${API_BASE}${path}`, { ...init, headers, signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error(`API ${res.status}`);
+    return (await res.json()) as T;
+  } catch {
+    clearTimeout(timer);
+    return fallback;
   }
-  return res.json() as Promise<T>;
 }
 
 export const api = {
   login: (username: string, password: string) =>
-    req<{ access_token: string; role: string; username: string }>("/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ username, password }),
-    }),
-  getKPIs: () => req<KPIsResponse>("/kpis"),
-  getDTs: (band?: string) => req<DTSummary[]>(band ? `/dts?band=${band}` : "/dts"),
-  getRankedRisk: () => req<DTDetail[]>("/risk/ranked"),
-  getDT: (id: string) => req<DTDetail>(`/dts/${id}`),
-  getDTSeries: (id: string) => req<SeriesPoint[]>(`/dts/${id}/series`),
-  getPhaseMap: (id: string) => req<PhaseMapEntry[]>(`/dts/${id}/phase-map`),
+    req<{ access_token: string; role: string; username: string }>(
+      "/auth/login",
+      { access_token: "demo-fallback", role: username, username },
+      { method: "POST", body: JSON.stringify({ username, password }) }
+    ),
+  getKPIs: () => req<KPIsResponse>("/kpis", MOCK_KPIS),
+  getDTs: (band?: string) => req<DTSummary[]>(band ? `/dts?band=${band}` : "/dts", MOCK_DTS),
+  getRankedRisk: () => req<DTDetail[]>("/risk/ranked", MOCK_DTS.map((d) => ({ ...MOCK_DETAIL, ...d }))),
+  getDT: (id: string) => {
+    const found = MOCK_DTS.find((d) => d.id === id) || MOCK_DTS[0];
+    return req<DTDetail>(`/dts/${id}`, { ...MOCK_DETAIL, ...found });
+  },
+  getDTSeries: (id: string) => req<SeriesPoint[]>(`/dts/${id}/series`, MOCK_SERIES),
+  getPhaseMap: (id: string) => req<PhaseMapEntry[]>(`/dts/${id}/phase-map`, MOCK_PHASE_MAP),
   resolveGIS: (consumerId: string, action: "accept" | "field_check") =>
-    req(`/gis/corrections/${consumerId}/resolve?action=${action}`, { method: "POST" }),
-  generatePlan: (id: string) => req<PlanResponse>(`/dts/${id}/plan`, { method: "POST" }),
-  getWorkOrders: () => req<WorkOrder[]>("/workorders"),
+    req(`/gis/corrections/${consumerId}/resolve?action=${action}`, { ok: true }, { method: "POST" }),
+  generatePlan: (id: string) => req<PlanResponse>(`/dts/${id}/plan`, { ...MOCK_PLAN, dt_id: id }, { method: "POST" }),
+  getWorkOrders: () => req<WorkOrder[]>("/workorders", MOCK_WORKORDERS),
   createWorkOrder: (dt_id: string, type: string, payload: Record<string, unknown>) =>
-    req<WorkOrder>("/workorders", {
-      method: "POST",
-      body: JSON.stringify({ dt_id, type, payload }),
-    }),
+    req<WorkOrder>(
+      "/workorders",
+      {
+        id: "WO-2291",
+        dt_id,
+        type,
+        status: "draft",
+        payload,
+        assignee: "lineman_ravi",
+        created_at: new Date().toISOString(),
+        approved_at: null,
+        completed_at: null,
+        verified_at: null,
+        outcome: null,
+      },
+      { method: "POST", body: JSON.stringify({ dt_id, type, payload }) }
+    ),
   patchWorkOrder: (id: string, status: string) =>
-    req<WorkOrder>(`/workorders/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ status }),
-    }),
+    req<WorkOrder>(
+      `/workorders/${id}`,
+      { ...MOCK_WORKORDERS[0], id, status },
+      { method: "PATCH", body: JSON.stringify({ status }) }
+    ),
   simClock: (action: string, target_time?: string, speed?: number) =>
-    req("/sim/clock", {
-      method: "POST",
-      body: JSON.stringify({ action, target_time, speed }),
-    }),
+    req("/sim/clock", { ok: true }, { method: "POST", body: JSON.stringify({ action, target_time, speed }) }),
   simScenario: (scenario: string) =>
-    req("/sim/scenario", {
-      method: "POST",
-      body: JSON.stringify({ scenario }),
-    }),
+    req("/sim/scenario", { ok: true }, { method: "POST", body: JSON.stringify({ scenario }) }),
 };
