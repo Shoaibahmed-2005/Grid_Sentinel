@@ -306,10 +306,10 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Top Frosted Header Bar (Inspirations 3 & 4) */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#BDD8E9] px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-4 shrink-0">
-          <div className="flex items-center gap-2.5 shrink-0">
+      {/* Top Frosted Header Bar — Row 1: Brand + Nav + Live, Row 2: Search + Utility Controls */}
+      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#BDD8E9] px-6 py-2.5 space-y-2.5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 shrink-0">
             <img
               src="/logo-icon.png"
               alt="GridSentinel Logo"
@@ -335,7 +335,7 @@ export default function App() {
                 <button
                   key={item.id}
                   onClick={() => setTab(item.id as Tab)}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-lg whitespace-nowrap transition-all ${
+                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg whitespace-nowrap transition-all ${
                     active
                       ? "bg-[#001D39] text-white font-semibold shadow-sm"
                       : "text-[#49769F] hover:text-[#001D39] hover:bg-white/70 font-medium"
@@ -347,69 +347,82 @@ export default function App() {
               );
             })}
           </nav>
-        </div>
 
-        {/* Live Status + Clock + Controls */}
-        <div className="flex items-center gap-2 text-xs shrink-0">
           <span
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full font-semibold border whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 ${
               wsConnected
                 ? "bg-teal-50 text-teal-800 border-teal-200"
                 : "bg-slate-50 text-slate-600 border-slate-200"
             }`}
           >
             <span className={`w-2 h-2 rounded-full ${wsConnected ? "bg-teal-500 animate-pulse" : "bg-slate-400"}`} />
-            {wsConnected ? "Live" : "Sync"}
+            {wsConnected ? "Live Stream" : "Sync"}
           </span>
+        </div>
 
-          <div className="hidden lg:flex items-center gap-1.5 bg-[#f1f6fa] border border-[#BDD8E9] px-3 py-2 rounded-full font-mono text-xs text-[#001D39] tabular-nums whitespace-nowrap">
-            <Clock className="w-3.5 h-3.5 text-[#49769F]" />
-            {formatIstClock(kpis?.sim_clock)}
+        {/* Row 2: Search bar to end of line */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#BDD8E9]/50 text-xs">
+          <div className="relative flex-1 min-w-[220px] max-w-md">
+            <Search className="w-4 h-4 text-[#49769F] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search DT-0457, feeder, or recommended action..."
+              className="pl-10 pr-4 py-2 w-full rounded-full bg-[#f1f6fa] border border-[#BDD8E9] text-xs text-[#001D39] placeholder-[#6EA2B3] focus:outline-none focus:ring-2 focus:ring-[#4E8EA2]"
+            />
           </div>
 
-          {role === "admin" && (
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 bg-[#f1f6fa] border border-[#BDD8E9] px-3.5 py-2 rounded-full font-mono text-xs text-[#001D39] tabular-nums whitespace-nowrap">
+              <Clock className="w-3.5 h-3.5 text-[#49769F]" />
+              {formatIstClock(kpis?.sim_clock)}
+            </div>
+
+            {role === "admin" && (
+              <button
+                onClick={() => setDirectorOpen((v) => !v)}
+                title="Toggle Simulation & Scenario Controls"
+                className={`px-3.5 py-2 rounded-full font-semibold flex items-center gap-1.5 border whitespace-nowrap transition ${
+                  directorOpen
+                    ? "bg-[#0A4174] text-white border-[#0A4174]"
+                    : "bg-white text-[#0A4174] border-[#BDD8E9]"
+                }`}
+              >
+                <Sliders className="w-3.5 h-3.5" />
+                Director
+              </button>
+            )}
+
             <button
-              onClick={() => setDirectorOpen((v) => !v)}
-              title="Toggle Simulation & Scenario Controls"
+              onClick={() => setShowGuide((v) => !v)}
+              title="Show 5-Step Judge Walkthrough"
               className={`px-3.5 py-2 rounded-full font-semibold flex items-center gap-1.5 border whitespace-nowrap transition ${
-                directorOpen
-                  ? "bg-[#0A4174] text-white border-[#0A4174]"
-                  : "bg-white text-[#0A4174] border-[#BDD8E9]"
+                showGuide ? "bg-teal-50 text-teal-800 border-teal-200" : "bg-white text-[#49769F] border-[#BDD8E9]"
               }`}
             >
-              <Sliders className="w-3.5 h-3.5" />
-              Director
+              <HelpCircle className="w-3.5 h-3.5" />
+              Guide
             </button>
-          )}
 
-          <button
-            onClick={() => setShowGuide((v) => !v)}
-            title="Show 5-Step Judge Walkthrough"
-            className={`px-3 py-2 rounded-full font-semibold flex items-center gap-1.5 border whitespace-nowrap transition ${
-              showGuide ? "bg-teal-50 text-teal-800 border-teal-200" : "bg-white text-[#49769F] border-[#BDD8E9]"
-            }`}
-          >
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Guide</span>
-          </button>
-
-          <select
-            value={role}
-            onChange={(e) => {
-              const r = e.target.value as "engineer" | "admin";
-              setRole(r);
-              notify(
-                r === "admin" ? "Switched to Admin View" : "Switched to Engineer View",
-                r === "admin"
-                  ? "Demo Director controls enabled for scenario simulation."
-                  : "DISCOM Engineer operational view (Demo Director hidden)."
-              );
-            }}
-            className="border border-[#BDD8E9] rounded-full px-3 py-2 text-xs bg-white font-semibold text-[#001D39]"
-          >
-            <option value="admin">Admin (Demo)</option>
-            <option value="engineer">Engineer</option>
-          </select>
+            <select
+              value={role}
+              onChange={(e) => {
+                const r = e.target.value as "engineer" | "admin";
+                setRole(r);
+                notify(
+                  r === "admin" ? "Switched to Admin View" : "Switched to Engineer View",
+                  r === "admin"
+                    ? "Demo Director controls enabled for scenario simulation."
+                    : "DISCOM Engineer operational view (Demo Director hidden)."
+                );
+              }}
+              className="border border-[#BDD8E9] rounded-full px-3.5 py-2 text-xs bg-white font-semibold text-[#001D39]"
+            >
+              <option value="admin">Admin (Demo)</option>
+              <option value="engineer">Engineer</option>
+            </select>
+          </div>
         </div>
       </header>
 
