@@ -9,6 +9,7 @@ import {
   FileBarChart2,
   Flame,
   GitCompare,
+  HelpCircle,
   LayoutGrid,
   Pause,
   Play,
@@ -16,6 +17,7 @@ import {
   Search,
   ShieldCheck,
   Sliders,
+  Sparkles,
   Sun,
 } from "lucide-react";
 import { API_BASE, api, type PlanResponse } from "./api";
@@ -94,6 +96,22 @@ export default function App() {
   const [directorOpen, setDirectorOpen] = useState(true);
   const [wsConnected, setWsConnected] = useState(false);
   const [role, setRole] = useState<"engineer" | "admin">("admin");
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [simSpeed, setSimSpeed] = useState<1 | 600>(1);
+  const [activeScenario, setActiveScenario] = useState<string>("heatwave");
+  const [toast, setToast] = useState<{ title: string; detail: string } | null>(null);
+  const [demoStep, setDemoStep] = useState<number>(1);
+  const [showGuide, setShowGuide] = useState(true);
+
+  const notify = (title: string, detail: string) => {
+    setToast({ title, detail });
+  };
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 5500);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   useEffect(() => {
     api.login(role, "gs").then((r) => localStorage.setItem("gs_token", r.access_token)).catch(() => {});
@@ -143,7 +161,14 @@ export default function App() {
 
   const planMut = useMutation({
     mutationFn: (id: string) => api.generatePlan(id),
-    onSuccess: (data) => setPlan(data),
+    onSuccess: (data) => {
+      setPlan(data);
+      setDemoStep((s) => Math.max(s, 3));
+      notify(
+        `Optimised Plan Ready for ${data.dt_id}`,
+        `${data.rebalance_moves.length} phase moves cut imbalance from ${data.imbalance_before_pct}% → ${data.imbalance_after_pct}% and peak → ${data.peak_after_pct}%.`
+      );
+    },
   });
 
   const approveMut = useMutation({
@@ -156,38 +181,104 @@ export default function App() {
       await api.patchWorkOrder(wo.id, "approved");
       return wo;
     },
-    onSuccess: () => {
+    onSuccess: (wo) => {
       qc.invalidateQueries({ queryKey: ["workorders"] });
       qc.invalidateQueries({ queryKey: ["kpis"] });
+      setDemoStep((s) => Math.max(s, 4));
+      notify(
+        `Work Order ${wo?.id ?? ""} Approved`,
+        `Dispatched to lineman with ${plan?.rebalance_moves.length ?? 6} meter-move instructions.`
+      );
     },
   });
 
   const woPatchMut = useMutation({
     mutationFn: ({ id, status }: { id: string; status: string }) => api.patchWorkOrder(id, status),
-    onSuccess: () => {
+    onSuccess: (wo) => {
       qc.invalidateQueries({ queryKey: ["workorders"] });
       qc.invalidateQueries({ queryKey: ["kpis"] });
       qc.invalidateQueries({ queryKey: ["dts"] });
+      notify(`Work Order ${wo.id} → ${wo.status.toUpperCase()}`, `Updated ${wo.dt_id} closed-loop state.`);
     },
   });
 
   const gisMut = useMutation({
     mutationFn: ({ id, action }: { id: string; action: "accept" | "field_check" }) => api.resolveGIS(id, action),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["phaseMap", selectedDtId] }),
+    onSuccess: (_, vars) => {
+      qc.invalidateQueries({ queryKey: ["phaseMap", selectedDtId] });
+      notify(
+        `GIS Record ${vars.id}`,
+        vars.action === "accept" ? "Inferred phase accepted into GIS registry." : "Flagged for physical lineman field check."
+      );
+    },
   });
 
   const clockMut = useMutation({
     mutationFn: (p: { action: string; target?: string; speed?: number }) => api.simClock(p.action, p.target, p.speed),
-    onSuccess: () => qc.invalidateQueries(),
+    onSuccess: (_, vars) => {
+      qc.invalidateQueries();
+      if (vars.action === "play") {
+        setIsPlaying(true);
+        notify("Simulation Clock Running", `Streaming 15-min smart-meter intervals at ${simSpeed}× speed.`);
+      } else if (vars.action === "pause") {
+        setIsPlaying(false);
+        notify("Simulation Clock Paused", "Time progression paused. Use Jump buttons or Play to resume.");
+      } else if (vars.action === "speed" && vars.speed) {
+        setSimSpeed(vars.speed as 1 | 600);
+        notify(`Clock Speed Set to ${vars.speed}×`, vars.speed === 600 ? "Fast-forward mode enabled (15 sim-min every 1.5s)." : "Normal 1× replay speed.");
+      } else if (vars.action === "jump") {
+        if (vars.target === "next_morning") {
+          setDemoStep(5);
+          notify("Jumped to Next Morning (+24h)", "Closed-loop verifier checked imbalance < 10% & load ≤ 100%: Work Orders verified & DT-0457 turned GREEN.");
+        } else {
+          notify(`Clock Jumped to ${vars.target} UTC`, "Actual load curve updated up to the selected time.");
+        }
+      }
+    },
   });
 
   const scenarioMut = useMutation({
     mutationFn: (scenario: string) => api.simScenario(scenario),
-    onSuccess: () => {
+    onSuccess: (_, scenario) => {
       setPlan(null);
       qc.invalidateQueries();
+      if (scenario === "reset") {
+        setActiveScenario("heatwave");
+        setIsPlaying(false);
+        setSimSpeed(1);
+        setDemoStep(1);
+        notify("Demo Reset to 09:00 Seed", "DT-0457 restored to RED (124.2% load, 38% imbalance). Ready for walkthrough.");
+      } else if (scenario === "heatwave") {
+        setActiveScenario("heatwave");
+        setSelectedDtId("DT-0457");
+        notify("Heatwave Scenario Active", "DT-0457 pushed to 124.2% evening peak & 118.4 °C hot-spot.");
+      } else if (scenario === "cloudy_afternoon") {
+        setActiveScenario("cloudy_afternoon");
+        setSelectedDtId("DT-0318");
+        notify("Cloudy Afternoon Active", "Rooftop solar generation dropped; midday reverse-flow reduced on DT-0318.");
+      } else if (scenario === "ev_surge") {
+        setActiveScenario("ev_surge");
+        setSelectedDtId("DT-0912");
+        notify("EV Surge Scenario Active", "Evening EV + AC charging spiked DT-0912 to 121.0% load (115.2 °C).");
+      } else if (scenario === "lineman_completes") {
+        setDemoStep((s) => Math.max(s, 4));
+        notify("Lineman Completed Field Fix", "6 connections moved R → B on DT-0457. Click 'Next Morning (Verify)' to close the loop!");
+      }
     },
   });
+
+  // Live clock progression when Play is active
+  useEffect(() => {
+    if (!isPlaying) return;
+    const intervalMs = simSpeed === 600 ? 1800 : 4000;
+    const id = setInterval(() => {
+      const curIso = kpis?.sim_clock;
+      if (!curIso) return;
+      const next = new Date(new Date(curIso).getTime() + (simSpeed === 600 ? 60 : 15) * 60 * 1000);
+      api.simClock("jump", next.toISOString()).then(() => qc.invalidateQueries());
+    }, intervalMs);
+    return () => clearInterval(id);
+  }, [isPlaying, simSpeed, kpis?.sim_clock, qc]);
 
   const exportCsv = () => {
     const headers = "dt_id,feeder_id,kva_rating,risk_score,band,pct_rating,imbalance_pct,hotspot_c\n";
@@ -288,6 +379,7 @@ export default function App() {
           {role === "admin" && (
             <button
               onClick={() => setDirectorOpen((v) => !v)}
+              title="Toggle Simulation & Scenario Controls"
               className={`px-3 py-1.5 rounded-full font-medium flex items-center gap-1.5 border transition ${
                 directorOpen
                   ? "bg-[#0A4174] text-white border-[#0A4174]"
@@ -299,12 +391,32 @@ export default function App() {
             </button>
           )}
 
+          <button
+            onClick={() => setShowGuide((v) => !v)}
+            title="Show 5-Step Judge Walkthrough"
+            className={`px-2.5 py-1.5 rounded-full font-medium flex items-center gap-1 border transition ${
+              showGuide ? "bg-teal-50 text-teal-800 border-teal-200" : "bg-white text-[#49769F] border-[#BDD8E9]"
+            }`}
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Guide</span>
+          </button>
+
           <select
             value={role}
-            onChange={(e) => setRole(e.target.value as "engineer" | "admin")}
+            onChange={(e) => {
+              const r = e.target.value as "engineer" | "admin";
+              setRole(r);
+              notify(
+                r === "admin" ? "Switched to Admin View" : "Switched to Engineer View",
+                r === "admin"
+                  ? "Demo Director controls enabled for scenario simulation."
+                  : "DISCOM Engineer operational view (Demo Director hidden)."
+              );
+            }}
             className="border border-[#BDD8E9] rounded-full px-2.5 py-1.5 text-xs bg-white font-medium text-[#001D39]"
           >
-            <option value="admin">Admin</option>
+            <option value="admin">Admin (Demo)</option>
             <option value="engineer">Engineer</option>
           </select>
         </div>
@@ -312,26 +424,90 @@ export default function App() {
 
       {/* Demo Director Bar */}
       {directorOpen && role === "admin" && (
-        <div className="bg-[#001D39] text-slate-100 px-6 py-2 flex flex-wrap items-center gap-2 text-xs border-b border-[#0A4174]">
+        <div className="bg-[#001D39] text-slate-100 px-6 py-2.5 flex flex-wrap items-center gap-2 text-xs border-b border-[#0A4174]">
           <span className="font-semibold text-[#7BBDE8] uppercase tracking-wider text-[11px] mr-1">Demo Director</span>
-          <button onClick={() => clockMut.mutate({ action: "play" })} className="px-2.5 py-1 bg-[#0A4174] hover:bg-[#49769F] rounded-full flex items-center gap-1 transition">
-            <Play className="w-3 h-3 text-[#7BBDE8]" /> Play
+          <button
+            onClick={() => clockMut.mutate({ action: "play" })}
+            title="Start streaming 15-min intervals forward"
+            className={`px-2.5 py-1 rounded-full flex items-center gap-1 transition font-medium ${
+              isPlaying ? "bg-teal-600 text-white ring-2 ring-teal-300" : "bg-[#0A4174] hover:bg-[#49769F]"
+            }`}
+          >
+            <Play className="w-3 h-3" /> {isPlaying ? "Playing..." : "Play"}
           </button>
-          <button onClick={() => clockMut.mutate({ action: "pause" })} className="px-2.5 py-1 bg-[#0A4174] hover:bg-[#49769F] rounded-full flex items-center gap-1 transition">
+          <button
+            onClick={() => clockMut.mutate({ action: "pause" })}
+            title="Pause simulation clock"
+            className={`px-2.5 py-1 rounded-full flex items-center gap-1 transition font-medium ${
+              !isPlaying ? "bg-white/20 text-white border border-white/30" : "bg-[#0A4174] hover:bg-[#49769F]"
+            }`}
+          >
             <Pause className="w-3 h-3" /> Pause
           </button>
-          <button onClick={() => clockMut.mutate({ action: "jump", target: "09:00" })} className="px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-full">09:00</button>
-          <button onClick={() => clockMut.mutate({ action: "jump", target: "18:00" })} className="px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-full">18:00</button>
-          <button onClick={() => clockMut.mutate({ action: "jump", target: "next_morning" })} className="px-3 py-1 bg-teal-600 hover:bg-teal-500 rounded-full font-semibold text-white">
+          <button
+            onClick={() => clockMut.mutate({ action: "speed", speed: simSpeed === 600 ? 1 : 600 })}
+            title="Toggle replay speed between 1× and 600×"
+            className={`px-2.5 py-1 rounded-full font-medium transition ${
+              simSpeed === 600 ? "bg-[#7BBDE8] text-[#001D39] font-bold" : "bg-white/10 hover:bg-white/20"
+            }`}
+          >
+            {simSpeed}× Speed
+          </button>
+          <button onClick={() => clockMut.mutate({ action: "jump", target: "09:00" })} title="Jump clock to 09:00 UTC (morning alert)" className="px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-full">09:00</button>
+          <button onClick={() => clockMut.mutate({ action: "jump", target: "18:00" })} title="Jump clock to 18:00 UTC (evening peak)" className="px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-full">18:00 Peak</button>
+          <button
+            onClick={() => clockMut.mutate({ action: "jump", target: "next_morning" })}
+            title="Advance +24h to auto-verify completed work orders"
+            className="px-3 py-1 bg-teal-600 hover:bg-teal-500 rounded-full font-semibold text-white"
+          >
             Next Morning (Verify)
           </button>
-          <button onClick={() => clockMut.mutate({ action: "speed", speed: 600 })} className="px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-full">600×</button>
+
           <span className="text-slate-500 mx-1">|</span>
-          <button onClick={() => scenarioMut.mutate("heatwave")} className="px-2.5 py-1 bg-red-500/20 hover:bg-red-500/35 text-red-200 rounded-full border border-red-400/30">Heatwave</button>
-          <button onClick={() => scenarioMut.mutate("cloudy_afternoon")} className="px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-full">Cloudy</button>
-          <button onClick={() => scenarioMut.mutate("ev_surge")} className="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 rounded-full border border-amber-400/30">EV Surge</button>
-          <button onClick={() => scenarioMut.mutate("lineman_completes")} className="px-3 py-1 bg-[#4E8EA2] hover:bg-[#6EA2B3] rounded-full font-semibold text-white">Lineman Completes</button>
-          <button onClick={() => scenarioMut.mutate("reset")} className="ml-auto px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-full flex items-center gap-1">
+          <span className="text-[11px] text-slate-400">Scenarios:</span>
+          <button
+            onClick={() => scenarioMut.mutate("heatwave")}
+            title="Stress DT-0457 to 124.2% load & 118.4°C hot-spot"
+            className={`px-2.5 py-1 rounded-full border transition ${
+              activeScenario === "heatwave"
+                ? "bg-red-600 text-white border-red-400 font-semibold"
+                : "bg-red-500/20 hover:bg-red-500/35 text-red-200 border-red-400/30"
+            }`}
+          >
+            Heatwave
+          </button>
+          <button
+            onClick={() => scenarioMut.mutate("cloudy_afternoon")}
+            title="Drop midday solar reverse-flow on DT-0318"
+            className={`px-2.5 py-1 rounded-full transition ${
+              activeScenario === "cloudy_afternoon" ? "bg-[#4E8EA2] text-white font-semibold" : "bg-white/10 hover:bg-white/20"
+            }`}
+          >
+            Cloudy
+          </button>
+          <button
+            onClick={() => scenarioMut.mutate("ev_surge")}
+            title="Spike EV + AC evening load on DT-0912 to 121%"
+            className={`px-2.5 py-1 rounded-full border transition ${
+              activeScenario === "ev_surge"
+                ? "bg-amber-500 text-[#001D39] border-amber-300 font-semibold"
+                : "bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border-amber-400/30"
+            }`}
+          >
+            EV Surge
+          </button>
+          <button
+            onClick={() => scenarioMut.mutate("lineman_completes")}
+            title="Simulate lineman moving 6 connections R → B in the field"
+            className="px-3 py-1 bg-[#4E8EA2] hover:bg-[#6EA2B3] rounded-full font-semibold text-white"
+          >
+            Lineman Completes
+          </button>
+          <button
+            onClick={() => scenarioMut.mutate("reset")}
+            title="Reset all 120 DTs and work orders to initial 09:00 seed"
+            className="ml-auto px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-full flex items-center gap-1"
+          >
             <RotateCcw className="w-3 h-3" /> Reset
           </button>
         </div>
@@ -339,6 +515,38 @@ export default function App() {
 
       {/* Main Bento Container */}
       <main className="p-5 space-y-5 flex-1 max-w-[1600px] w-full mx-auto">
+        {/* 5-Step Judge Walkthrough Strip */}
+        {showGuide && (
+          <div className="bento-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-white/95 to-[#e8f1f8]/95">
+            <div className="flex items-center gap-2 text-xs">
+              <Sparkles className="w-4 h-4 text-[#0A4174]" />
+              <span className="font-bold text-[#001D39]">Judge Demo Guide (DT-0457 Closed Loop):</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+              {[
+                { n: 1, label: "1. Inspect Red DT-0457", action: () => { setSelectedDtId("DT-0457"); setTab("dt"); setDemoStep(2); } },
+                { n: 2, label: "2. Generate Plan", action: () => { setSelectedDtId("DT-0457"); setTab("dt"); planMut.mutate("DT-0457"); } },
+                { n: 3, label: "3. Approve Work Order", action: () => { if (plan) approveMut.mutate(); else { setTab("dt"); notify("Step 2 First", "Click 'Generate Plan' before approving the work order."); } } },
+                { n: 4, label: "4. Lineman Completes", action: () => scenarioMut.mutate("lineman_completes") },
+                { n: 5, label: "5. Next Morning Verify", action: () => clockMut.mutate({ action: "jump", target: "next_morning" }) },
+              ].map((st) => (
+                <button
+                  key={st.n}
+                  onClick={st.action}
+                  className={`px-2.5 py-1 rounded-full font-medium transition border ${
+                    demoStep > st.n
+                      ? "bg-teal-100 text-teal-800 border-teal-200"
+                      : demoStep === st.n
+                      ? "bg-[#001D39] text-white border-[#001D39] shadow-sm"
+                      : "bg-white text-[#49769F] border-[#BDD8E9] hover:border-[#0A4174]"
+                  }`}
+                >
+                  {demoStep > st.n ? `✓ ${st.label}` : st.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {/* Live Alert Ticker (Inspiration 4) */}
         {ranked[0]?.band === "red" && tab === "overview" && (
           <div className="bento-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-red-500">
@@ -697,6 +905,18 @@ export default function App() {
           <ReportsView kpis={kpis} ranked={ranked} onExportCsv={exportCsv} />
         )}
       </main>
+
+      {/* Live Action Feedback Toast */}
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 max-w-sm bento-dark px-4 py-3 border border-[#4E8EA2]/60 shadow-2xl flex items-start gap-3">
+          <div className="w-2 h-2 rounded-full bg-teal-400 mt-1.5 shrink-0 animate-pulse" />
+          <div className="text-xs flex-1">
+            <div className="font-bold text-white">{toast.title}</div>
+            <div className="text-slate-300 mt-0.5 leading-snug">{toast.detail}</div>
+          </div>
+          <button onClick={() => setToast(null)} className="text-slate-400 hover:text-white text-xs font-bold">✕</button>
+        </div>
+      )}
     </div>
   );
 }
