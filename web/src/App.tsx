@@ -307,8 +307,8 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Top Frosted Header Bar (Inspirations 3 & 4) */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#BDD8E9] px-6 py-3 flex flex-wrap xl:flex-nowrap items-center justify-between gap-3">
-        <div className="flex items-center gap-4 min-w-0">
+      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#BDD8E9] px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-4 shrink-0">
           <div className="flex items-center gap-2.5 shrink-0">
             <img
               src="/logo-icon.png"
@@ -321,7 +321,7 @@ export default function App() {
             </div>
           </div>
 
-          <nav className="hidden md:flex items-center gap-1 bg-[#e8f1f8] p-1 rounded-xl border border-[#BDD8E9]/70 text-[13px]">
+          <nav className="hidden md:flex items-center gap-1 bg-[#e8f1f8] p-1 rounded-xl border border-[#BDD8E9]/70 text-[13px] shrink-0">
             {[
               { id: "overview", label: "Overview", icon: LayoutGrid },
               { id: "dt", label: "Transformers", icon: Activity },
@@ -349,19 +349,8 @@ export default function App() {
           </nav>
         </div>
 
-        {/* Search + Live Status + Clock + Controls */}
+        {/* Live Status + Clock + Controls */}
         <div className="flex items-center gap-2 text-xs shrink-0">
-          <div className="relative hidden sm:block">
-            <Search className="w-3.5 h-3.5 text-[#49769F] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search DT-0457..."
-              className="pl-8 pr-3 py-2 w-36 2xl:w-48 rounded-full bg-[#f1f6fa] border border-[#BDD8E9] text-xs text-[#001D39] placeholder-[#6EA2B3] focus:outline-none focus:ring-2 focus:ring-[#4E8EA2]"
-            />
-          </div>
-
           <span
             className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full font-semibold border whitespace-nowrap ${
               wsConnected
@@ -696,9 +685,21 @@ export default function App() {
             {/* Bottom Bento Row: At-Risk Table + Phase Bars + Circle Health Donut & Progress Rings (Inspirations 1 & 6) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               <div className="lg:col-span-6 bento-card p-4">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <h2 className="text-sm font-bold text-[#001D39]">Top At-Risk Transformers</h2>
-                  <span className="text-[11px] text-[#49769F]">{filteredRanked.length} DTs</span>
+                  <div className="flex items-center gap-2">
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-[#49769F] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Filter DT or feeder..."
+                        className="pl-8 pr-3 py-1 w-40 rounded-full bg-[#f1f6fa] border border-[#BDD8E9] text-xs text-[#001D39] placeholder-[#6EA2B3] focus:outline-none focus:ring-2 focus:ring-[#4E8EA2]"
+                      />
+                    </div>
+                    <span className="text-xs text-[#49769F] font-medium">{filteredRanked.length} DTs</span>
+                  </div>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left">
