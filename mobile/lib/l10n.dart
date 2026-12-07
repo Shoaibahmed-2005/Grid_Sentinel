@@ -1,0 +1,43 @@
+const Map<String, Map<String, String>> kStrings = {
+  "en": {
+    "app_title": "GridSentinel",
+    "login_lineman": "Lineman Mode",
+    "login_consumer": "Consumer Mode",
+    "work_orders": "Work Orders",
+    "navigate": "Navigate (Maps)",
+    "mark_complete": "Mark Complete (Photo + GPS)",
+    "offline_queued": "Saved offline in Hive queue — will sync when online",
+    "alert_title": "Your transformer may overload 7–10 PM today",
+    "remind_me": "Remind me",
+    "got_it": "Got it",
+    "credits_label": "Credits earned this month",
+  },
+  "ta": {
+    "app_title": "GridSentinel",
+    "login_lineman": "மின்பணியாளர் (Lineman)",
+    "login_consumer": "நுகர்வோர் (Consumer)",
+    "work_orders": "பணி ஆணைகள்",
+    "navigate": "வழிகாட்டி (Maps)",
+    "mark_complete": "முடிந்தது எனக் குறி (புகைப்படம் + GPS)",
+    "offline_queued": "ஆஃப்லைனில் சேமிக்கப்பட்டது — இணையம் வந்ததும் ஒத்திசைக்கும்",
+    "alert_title": "உங்கள் மின்மாற்றி இன்று இரவு 7–10 மணி வரை அதிக சுமையடைய வாய்ப்புள்ளது",
+    "remind_me": "நினைவூட்டு",
+    "got_it": "புரிந்தது",
+    "credits_label": "இந்த மாத பில் தள்ளுபடி",
+  },
+  "hi": {
+    "app_title": "GridSentinel",
+    "login_lineman": "लाइनमैन मोड",
+    "login_consumer": "उपभोक्ता मोड",
+    "work_orders": "कार्य आदेश",
+    "navigate": "नेविगेट करें (Maps)",
+    "mark_complete": "पूर्ण चिह्नित करें (फोटो + GPS)",
+    "offline_queued": "ऑफ़लाइन सहेजा गया — ऑनलाइन होने पर सिंक होगा",
+    "alert_title": "आपका ट्रांसफार्मर आज शाम 7–10 बजे ओवरलोड हो सकता है",
+    "remind_me": "याद दिलाएं",
+    "got_it": "समझ गया",
+    "credits_label": "इस महीने अर्जित क्रेडिट",
+  },
+};
+
+String tr(String lang, String key) => kStrings[lang]?[key] ?? kStrings["en"]![key] ?? key;

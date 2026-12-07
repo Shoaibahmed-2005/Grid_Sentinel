@@ -1,0 +1,13 @@
+{
+  "rdf:about": "#PowerTransformer_DT-0457",
+  "cim:IdentifiedObject.name": "DT-0457",
+  "cim:PowerTransformer.ratedS": {
+    "value": 100.0,
+    "unit": "kVA"
+  },
+  "cim:TransformerTank.coolingType": "ONAN",
+  "gridsentinel:topOilTemperatureC": 104.4,
+  "gridsentinel:hotSpotTemperatureC": 118.4,
+  "gridsentinel:riskScore": 92.4,
+  "gridsentinel:imbalancePct": 38.0
+}

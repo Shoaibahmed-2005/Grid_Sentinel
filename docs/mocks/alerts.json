@@ -1,0 +1,18 @@
+{
+  "consumer_id": "KSN1019",
+  "credits_month_inr": 45.0,
+  "alerts": [
+    {
+      "id": "ALT-001",
+      "title": "Your transformer may overload 7-10 PM today",
+      "suggested_actions": [
+        "Run washing machine before 5 PM (solar hours)",
+        "Set AC to 26\u00b0C after 7 PM",
+        "Charge EV/e-scooter after 11 PM"
+      ],
+      "credit_inr": 15.0,
+      "status": "sent",
+      "sent_at": "2026-06-15T15:00:00+00:00"
+    }
+  ]
+}

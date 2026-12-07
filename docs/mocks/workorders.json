@@ -1,0 +1,58 @@
+[
+  {
+    "id": "WO-2291",
+    "dt_id": "DT-0457",
+    "type": "phase_rebalance",
+    "status": "assigned",
+    "payload": {
+      "moves": [
+        {
+          "consumer_id": "KSN1001",
+          "pole_id": "P-12",
+          "from_phase": "R",
+          "to_phase": "B"
+        },
+        {
+          "consumer_id": "KSN1004",
+          "pole_id": "P-12",
+          "from_phase": "R",
+          "to_phase": "B"
+        },
+        {
+          "consumer_id": "KSN1007",
+          "pole_id": "P-12",
+          "from_phase": "R",
+          "to_phase": "B"
+        },
+        {
+          "consumer_id": "KSN1006",
+          "pole_id": "P-14",
+          "from_phase": "R",
+          "to_phase": "B"
+        },
+        {
+          "consumer_id": "KSN1008",
+          "pole_id": "P-14",
+          "from_phase": "R",
+          "to_phase": "B"
+        },
+        {
+          "consumer_id": "KSN1028",
+          "pole_id": "P-14",
+          "from_phase": "R",
+          "to_phase": "B"
+        }
+      ],
+      "imbalance_before_pct": 38.0
+    },
+    "assignee": "lineman_ravi",
+    "photo_url": null,
+    "gps_lat": 13.085,
+    "gps_lon": 80.2101,
+    "created_at": "2026-06-15T09:05:00+00:00",
+    "approved_at": "2026-06-15T09:12:00+00:00",
+    "completed_at": null,
+    "verified_at": null,
+    "outcome": null
+  }
+]

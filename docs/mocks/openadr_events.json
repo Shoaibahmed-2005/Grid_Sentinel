@@ -1,0 +1,13 @@
+[
+  {
+    "eventID": "DR-DT0457-20260615",
+    "venID": "GS-CHENNAI-ANNA-NAGAR",
+    "signalName": "LOAD_CONTROL",
+    "signalType": "level",
+    "dt_id": "DT-0457",
+    "dtstart": "2026-06-15T19:00:00+00:00",
+    "duration": "PT3H",
+    "target_kw_reduction": 14.5,
+    "status": "active"
+  }
+]

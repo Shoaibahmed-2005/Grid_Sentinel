@@ -1,0 +1,442 @@
+openapi: 3.1.0
+info:
+  title: GridSentinel API
+  version: 1.0.0
+  description: >
+    Zero-hardware distribution transformer (DT) health, phase identification,
+    thermal ageing, 24-hour overload forecasting, and closed-loop action API.
+    Includes IEC 61968/61970 CIM-style and OpenADR-style interoperability endpoints.
+servers:
+  - url: http://localhost:8000
+    description: Local Docker / FastAPI dev server
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string }
+        password: { type: string }
+    TokenResponse:
+      type: object
+      properties:
+        access_token: { type: string }
+        token_type: { type: string, example: bearer }
+        role: { type: string, enum: [engineer, lineman, consumer, admin] }
+        username: { type: string }
+        consumer_id: { type: string, nullable: true }
+    DTSummary:
+      type: object
+      properties:
+        id: { type: string, example: DT-0457 }
+        feeder_id: { type: string, example: FDR-11 }
+        kva_rating: { type: number, example: 100.0 }
+        design_std: { type: string, example: IS1180 }
+        lat: { type: number, example: 13.085 }
+        lon: { type: number, example: 80.210 }
+        has_dt_meter: { type: boolean }
+        risk_score: { type: number, example: 88.5 }
+        band: { type: string, enum: [green, amber, red] }
+        pct_rating: { type: number, example: 124.2 }
+        imbalance_pct: { type: number, example: 38.0 }
+        hotspot_c: { type: number, example: 118.0 }
+        reverse_flow_min: { type: integer, example: 45 }
+        consumer_count: { type: integer, example: 70 }
+    DTDetail:
+      allOf:
+        - $ref: '#/components/schemas/DTSummary'
+        - type: object
+          properties:
+            kva_r: { type: number }
+            kva_y: { type: number }
+            kva_b: { type: number }
+            i_neutral: { type: number }
+            ageing_factor: { type: number }
+            lol_min_today: { type: number }
+            confidence: { type: string, enum: [high, medium, low] }
+            drivers:
+              type: array
+              items: { type: string }
+            recommended_action: { type: string }
+    SeriesPoint:
+      type: object
+      properties:
+        ts: { type: string, format: date-time }
+        actual_kva: { type: number, nullable: true }
+        p10_kva: { type: number, nullable: true }
+        p50_kva: { type: number, nullable: true }
+        p90_kva: { type: number, nullable: true }
+        pv_kw: { type: number, nullable: true }
+        top_oil_c: { type: number, nullable: true }
+        hotspot_c: { type: number, nullable: true }
+        hotspot_p90: { type: number, nullable: true }
+        ageing_v: { type: number, nullable: true }
+    PhaseMapEntry:
+      type: object
+      properties:
+        consumer_id: { type: string }
+        pole_id: { type: string }
+        dt_id_gis: { type: string }
+        phase_gis: { type: string }
+        dt_id_inferred: { type: string }
+        phase_inferred: { type: string }
+        map_confidence: { type: number }
+        gis_status: { type: string, enum: [matched, auto_corrected, field_check, accepted] }
+    PlanResponse:
+      type: object
+      properties:
+        dt_id: { type: string }
+        rebalance_moves:
+          type: array
+          items:
+            type: object
+            properties:
+              consumer_id: { type: string }
+              pole_id: { type: string }
+              from_phase: { type: string }
+              to_phase: { type: string }
+        imbalance_before_pct: { type: number }
+        imbalance_after_pct: { type: number }
+        peak_before_pct: { type: number }
+        peak_after_pct: { type: number }
+        hotspot_before_c: { type: number }
+        hotspot_after_c: { type: number }
+        load_shift_homes:
+          type: array
+          items:
+            type: object
+            properties:
+              consumer_id: { type: string }
+              appliance: { type: string }
+              window: { type: string }
+              expected_kw: { type: number }
+              credit_inr: { type: number }
+        before_after_series:
+          type: array
+          items:
+            type: object
+            properties:
+              ts: { type: string, format: date-time }
+              before_kva: { type: number }
+              after_kva: { type: number }
+              before_hotspot_c: { type: number }
+              after_hotspot_c: { type: number }
+    WorkOrder:
+      type: object
+      properties:
+        id: { type: string }
+        dt_id: { type: string }
+        type: { type: string, enum: [phase_rebalance, load_shift, inspection] }
+        status: { type: string, enum: [draft, approved, assigned, in_progress, completed, verified, reopened] }
+        payload: { type: object }
+        assignee: { type: string, nullable: true }
+        photo_url: { type: string, nullable: true }
+        gps_lat: { type: number, nullable: true }
+        gps_lon: { type: number, nullable: true }
+        created_at: { type: string, format: date-time }
+        approved_at: { type: string, format: date-time, nullable: true }
+        completed_at: { type: string, format: date-time, nullable: true }
+        verified_at: { type: string, format: date-time, nullable: true }
+        outcome: { type: object, nullable: true }
+    KPIsResponse:
+      type: object
+      properties:
+        dts_monitored: { type: integer }
+        high_risk_24h: { type: integer }
+        open_work_orders: { type: integer }
+        verified_work_orders: { type: integer }
+        reverse_flow_events: { type: integer }
+        overload_hours_avoided: { type: number }
+        avg_imbalance_pct: { type: number }
+        credits_paid_inr: { type: number }
+        phase_id_accuracy_pct: { type: number }
+        gis_recovered_pct: { type: number }
+        sim_clock: { type: string, format: date-time }
+
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate user and return JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: JWT token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+
+  /dts:
+    get:
+      summary: Map layer - list DTs with risk band
+      parameters:
+        - name: bbox
+          in: query
+          schema: { type: string }
+        - name: band
+          in: query
+          schema: { type: string, enum: [green, amber, red] }
+      responses:
+        '200':
+          description: List of DTs
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/DTSummary' }
+
+  /dts/{id}:
+    get:
+      summary: DT detail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: DT detail
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DTDetail' }
+
+  /dts/{id}/series:
+    get:
+      summary: Load, forecast band, PV, hot-spot series
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: from
+          in: query
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: Time series
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SeriesPoint' }
+
+  /dts/{id}/phase-map:
+    get:
+      summary: Inferred vs GIS phase per consumer with confidence
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Phase mapping table
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PhaseMapEntry' }
+
+  /risk/ranked:
+    get:
+      summary: Ranked list of DTs with drivers and recommended action
+      parameters:
+        - name: date
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Ranked risk list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/DTDetail' }
+
+  /dts/{id}/plan:
+    post:
+      summary: Run action optimiser and return rebalance + load-shift plan
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Optimised action plan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlanResponse' }
+
+  /workorders:
+    get:
+      summary: List work orders
+      responses:
+        '200':
+          description: Work order list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/WorkOrder' }
+    post:
+      summary: Create a work order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [dt_id, type, payload]
+              properties:
+                dt_id: { type: string }
+                type: { type: string }
+                payload: { type: object }
+                assignee: { type: string }
+      responses:
+        '201':
+          description: Created work order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkOrder' }
+
+  /workorders/{id}:
+    patch:
+      summary: Transition work order state
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [approved, assigned, in_progress, completed, verified, reopened] }
+                assignee: { type: string }
+                photo_url: { type: string }
+                gps_lat: { type: number }
+                gps_lon: { type: number }
+      responses:
+        '200':
+          description: Updated work order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkOrder' }
+
+  /dr-events:
+    post:
+      summary: Create a demand-response event and send household alerts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [dt_id, window_start, window_end, target_kw, consumer_ids]
+              properties:
+                dt_id: { type: string }
+                window_start: { type: string, format: date-time }
+                window_end: { type: string, format: date-time }
+                target_kw: { type: number }
+                consumer_ids: { type: array, items: { type: string } }
+      responses:
+        '201':
+          description: Created DR event
+
+  /consumers/{id}/alerts:
+    get:
+      summary: Get consumer alert feed and credits
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Consumer alerts and credits
+
+  /kpis:
+    get:
+      summary: System-wide KPIs
+      responses:
+        '200':
+          description: KPIs
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KPIsResponse' }
+
+  /cim/PowerTransformer/{id}:
+    get:
+      summary: IEC 61968/61970 CIM-style PowerTransformer JSON for ADMS
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: CIM PowerTransformer payload
+
+  /openadr/events:
+    get:
+      summary: Active DR events in OpenADR-style JSON
+      responses:
+        '200':
+          description: OpenADR events
+
+  /sim/clock:
+    post:
+      summary: Demo Director clock control (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action: { type: string, enum: [play, pause, jump, speed] }
+                target_time: { type: string, format: date-time }
+                speed: { type: integer }
+      responses:
+        '200':
+          description: Updated clock state
+
+  /sim/scenario:
+    post:
+      summary: Demo Director scenario trigger (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [scenario]
+              properties:
+                scenario: { type: string, enum: [heatwave, cloudy_afternoon, ev_surge, reset, lineman_completes] }
+      responses:
+        '200':
+          description: Scenario applied
+
+  /live:
+    get:
+      summary: WebSocket endpoint (WS /live) pushing readings, risk changes, and work-order updates
+      responses:
+        '101':
+          description: Switching Protocols to WebSocket

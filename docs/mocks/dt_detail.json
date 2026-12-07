@@ -1,0 +1,29 @@
+{
+  "id": "DT-0457",
+  "feeder_id": "FDR-11",
+  "kva_rating": 100.0,
+  "design_std": "IS1180",
+  "lat": 13.085,
+  "lon": 80.2101,
+  "has_dt_meter": false,
+  "risk_score": 92.4,
+  "band": "red",
+  "pct_rating": 124.2,
+  "imbalance_pct": 38.0,
+  "hotspot_c": 118.4,
+  "reverse_flow_min": 135,
+  "consumer_count": 70,
+  "kva_r": 54.6,
+  "kva_y": 38.2,
+  "kva_b": 31.4,
+  "i_neutral": 48.6,
+  "ageing_factor": 2.4,
+  "lol_min_today": 3456.0,
+  "confidence": "high",
+  "drivers": [
+    "38.0% phase imbalance (R-phase overloaded)",
+    "Ambient +4.2 \u00b0C above seasonal normal",
+    "30% rooftop PV bunched on R-phase"
+  ],
+  "recommended_action": "Rebalance 6 connections R -> B + Evening load-shift"
+}

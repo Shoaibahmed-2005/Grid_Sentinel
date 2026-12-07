@@ -1,0 +1,13 @@
+{
+  "dts_monitored": 120,
+  "high_risk_24h": 4,
+  "open_work_orders": 3,
+  "verified_work_orders": 12,
+  "reverse_flow_events": 19,
+  "overload_hours_avoided": 46.5,
+  "avg_imbalance_pct": 8.4,
+  "credits_paid_inr": 1845.0,
+  "phase_id_accuracy_pct": 96.8,
+  "gis_recovered_pct": 93.2,
+  "sim_clock": "2026-06-15T09:00:00+00:00"
+}

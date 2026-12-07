@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background: linear-gradient(145deg, #e7f1f8 0%, #f3f8fc 45%, #dfecf5 100%);
+    color: #001d39;
+    min-height: 100vh;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bento-card {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(189, 216, 233, 0.75);
+  border-radius: 1.125rem;
+  box-shadow: 0 8px 28px -6px rgba(0, 29, 57, 0.07), 0 1px 3px rgba(0, 29, 57, 0.04);
+}
+
+.bento-dark {
+  background: linear-gradient(155deg, #001d39 0%, #0a4174 100%);
+  color: #f8fafc;
+  border-radius: 1.125rem;
+  box-shadow: 0 12px 30px -8px rgba(0, 29, 57, 0.35);
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+}
+
+.dt-marker-red {
+  animation: pulse-ring 2s infinite;
+}

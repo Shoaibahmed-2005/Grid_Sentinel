@@ -1,0 +1,95 @@
+services:
+  db:
+    image: timescale/timescaledb-ha:pg16
+    container_name: gs_db
+    environment:
+      POSTGRES_USER: gs
+      POSTGRES_PASSWORD: gs_password
+      POSTGRES_DB: gridsentinel
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/home/postgres/pgdata/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gs -d gridsentinel"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redpanda:
+    image: redpandadata/redpanda:v24.1.4
+    container_name: gs_redpanda
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp=1
+      - --memory=512M
+      - --reserve-memory=0M
+      - --node-id=0
+      - --kafka-addr=PLAINTEXT://0.0.0.0:29092,OUTSIDE://0.0.0.0:9092
+      - --advertise-kafka-addr=PLAINTEXT://redpanda:29092,OUTSIDE://localhost:9092
+    ports:
+      - "9092:9092"
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    container_name: gs_api
+    environment:
+      DATABASE_URL: postgresql://gs:gs_password@db:5432/gridsentinel
+      KAFKA_BOOTSTRAP: redpanda:29092
+      JWT_SECRET: gridsentinel-demo-secret-key
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  ingest:
+    build:
+      context: .
+      dockerfile: ingest/Dockerfile
+    container_name: gs_ingest
+    environment:
+      DATABASE_URL: postgresql://gs:gs_password@db:5432/gridsentinel
+      KAFKA_BOOTSTRAP: redpanda:29092
+    depends_on:
+      db:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+    container_name: gs_worker
+    environment:
+      DATABASE_URL: postgresql://gs:gs_password@db:5432/gridsentinel
+      API_URL: http://api:8000
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: gs_web
+    environment:
+      VITE_API_URL: http://localhost:8000
+      VITE_USE_MOCKS: "false"
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

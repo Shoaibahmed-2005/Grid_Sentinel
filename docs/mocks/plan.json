@@ -1,0 +1,737 @@
+{
+  "dt_id": "DT-0457",
+  "rebalance_moves": [
+    {
+      "consumer_id": "KSN1001",
+      "pole_id": "P-12",
+      "from_phase": "R",
+      "to_phase": "B"
+    },
+    {
+      "consumer_id": "KSN1004",
+      "pole_id": "P-12",
+      "from_phase": "R",
+      "to_phase": "B"
+    },
+    {
+      "consumer_id": "KSN1007",
+      "pole_id": "P-12",
+      "from_phase": "R",
+      "to_phase": "B"
+    },
+    {
+      "consumer_id": "KSN1006",
+      "pole_id": "P-14",
+      "from_phase": "R",
+      "to_phase": "B"
+    },
+    {
+      "consumer_id": "KSN1008",
+      "pole_id": "P-14",
+      "from_phase": "R",
+      "to_phase": "B"
+    },
+    {
+      "consumer_id": "KSN1028",
+      "pole_id": "P-14",
+      "from_phase": "R",
+      "to_phase": "B"
+    }
+  ],
+  "imbalance_before_pct": 38.0,
+  "imbalance_after_pct": 6.4,
+  "peak_before_pct": 124.2,
+  "peak_after_pct": 95.8,
+  "hotspot_before_c": 118.4,
+  "hotspot_after_c": 99.6,
+  "load_shift_homes": [
+    {
+      "consumer_id": "KSN1012",
+      "appliance": "washing_machine",
+      "window": "13:00-15:00",
+      "expected_kw": 0.5,
+      "credit_inr": 15.0
+    },
+    {
+      "consumer_id": "KSN1019",
+      "appliance": "ev",
+      "window": "23:00-04:00",
+      "expected_kw": 3.3,
+      "credit_inr": 15.0
+    }
+  ],
+  "before_after_series": [
+    {
+      "ts": "2026-06-15T00:00:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T00:15:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T00:30:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T00:45:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T01:00:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T01:15:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T01:30:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T01:45:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T02:00:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T02:15:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T02:30:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T02:45:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T03:00:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T03:15:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T03:30:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T03:45:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T04:00:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T04:15:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T04:30:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T04:45:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T05:00:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T05:15:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T05:30:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T05:45:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T06:00:00+00:00",
+      "before_kva": 66.0,
+      "after_kva": 66.0,
+      "before_hotspot_c": 99.56,
+      "after_hotspot_c": 83.63
+    },
+    {
+      "ts": "2026-06-15T06:15:00+00:00",
+      "before_kva": 66.0,
+      "after_kva": 66.0,
+      "before_hotspot_c": 99.56,
+      "after_hotspot_c": 83.63
+    },
+    {
+      "ts": "2026-06-15T06:30:00+00:00",
+      "before_kva": 66.0,
+      "after_kva": 66.0,
+      "before_hotspot_c": 99.56,
+      "after_hotspot_c": 83.63
+    },
+    {
+      "ts": "2026-06-15T06:45:00+00:00",
+      "before_kva": 66.0,
+      "after_kva": 66.0,
+      "before_hotspot_c": 99.56,
+      "after_hotspot_c": 83.63
+    },
+    {
+      "ts": "2026-06-15T07:00:00+00:00",
+      "before_kva": 66.0,
+      "after_kva": 66.0,
+      "before_hotspot_c": 99.56,
+      "after_hotspot_c": 83.63
+    },
+    {
+      "ts": "2026-06-15T07:15:00+00:00",
+      "before_kva": 66.0,
+      "after_kva": 66.0,
+      "before_hotspot_c": 99.56,
+      "after_hotspot_c": 83.63
+    },
+    {
+      "ts": "2026-06-15T07:30:00+00:00",
+      "before_kva": 66.0,
+      "after_kva": 66.0,
+      "before_hotspot_c": 99.56,
+      "after_hotspot_c": 83.63
+    },
+    {
+      "ts": "2026-06-15T07:45:00+00:00",
+      "before_kva": 66.0,
+      "after_kva": 66.0,
+      "before_hotspot_c": 99.56,
+      "after_hotspot_c": 83.63
+    },
+    {
+      "ts": "2026-06-15T08:00:00+00:00",
+      "before_kva": 66.0,
+      "after_kva": 66.0,
+      "before_hotspot_c": 99.56,
+      "after_hotspot_c": 83.63
+    },
+    {
+      "ts": "2026-06-15T08:15:00+00:00",
+      "before_kva": 66.0,
+      "after_kva": 66.0,
+      "before_hotspot_c": 99.56,
+      "after_hotspot_c": 83.63
+    },
+    {
+      "ts": "2026-06-15T08:30:00+00:00",
+      "before_kva": 62.47,
+      "after_kva": 62.47,
+      "before_hotspot_c": 98.11,
+      "after_hotspot_c": 82.41
+    },
+    {
+      "ts": "2026-06-15T08:45:00+00:00",
+      "before_kva": 58.29,
+      "after_kva": 58.29,
+      "before_hotspot_c": 96.4,
+      "after_hotspot_c": 80.98
+    },
+    {
+      "ts": "2026-06-15T09:00:00+00:00",
+      "before_kva": 54.39,
+      "after_kva": 54.39,
+      "before_hotspot_c": 94.8,
+      "after_hotspot_c": 79.63
+    },
+    {
+      "ts": "2026-06-15T09:15:00+00:00",
+      "before_kva": 32.75,
+      "after_kva": 32.75,
+      "before_hotspot_c": 85.93,
+      "after_hotspot_c": 72.18
+    },
+    {
+      "ts": "2026-06-15T09:30:00+00:00",
+      "before_kva": 29.39,
+      "after_kva": 29.39,
+      "before_hotspot_c": 84.55,
+      "after_hotspot_c": 71.02
+    },
+    {
+      "ts": "2026-06-15T09:45:00+00:00",
+      "before_kva": 26.29,
+      "after_kva": 26.29,
+      "before_hotspot_c": 83.28,
+      "after_hotspot_c": 69.96
+    },
+    {
+      "ts": "2026-06-15T10:00:00+00:00",
+      "before_kva": 23.46,
+      "after_kva": 23.46,
+      "before_hotspot_c": 82.12,
+      "after_hotspot_c": 68.98
+    },
+    {
+      "ts": "2026-06-15T10:15:00+00:00",
+      "before_kva": 20.91,
+      "after_kva": 20.91,
+      "before_hotspot_c": 81.07,
+      "after_hotspot_c": 68.1
+    },
+    {
+      "ts": "2026-06-15T10:30:00+00:00",
+      "before_kva": 18.62,
+      "after_kva": 18.62,
+      "before_hotspot_c": 80.13,
+      "after_hotspot_c": 67.31
+    },
+    {
+      "ts": "2026-06-15T10:45:00+00:00",
+      "before_kva": 16.6,
+      "after_kva": 16.6,
+      "before_hotspot_c": 79.3,
+      "after_hotspot_c": 66.61
+    },
+    {
+      "ts": "2026-06-15T11:00:00+00:00",
+      "before_kva": 14.85,
+      "after_kva": 26.85,
+      "before_hotspot_c": 78.59,
+      "after_hotspot_c": 66.02
+    },
+    {
+      "ts": "2026-06-15T11:15:00+00:00",
+      "before_kva": 13.37,
+      "after_kva": 25.37,
+      "before_hotspot_c": 77.98,
+      "after_hotspot_c": 65.5
+    },
+    {
+      "ts": "2026-06-15T11:30:00+00:00",
+      "before_kva": 12.15,
+      "after_kva": 24.15,
+      "before_hotspot_c": 77.48,
+      "after_hotspot_c": 65.08
+    },
+    {
+      "ts": "2026-06-15T11:45:00+00:00",
+      "before_kva": 11.21,
+      "after_kva": 23.21,
+      "before_hotspot_c": 77.1,
+      "after_hotspot_c": 64.76
+    },
+    {
+      "ts": "2026-06-15T12:00:00+00:00",
+      "before_kva": 10.54,
+      "after_kva": 22.54,
+      "before_hotspot_c": 76.82,
+      "after_hotspot_c": 64.53
+    },
+    {
+      "ts": "2026-06-15T12:15:00+00:00",
+      "before_kva": 10.13,
+      "after_kva": 22.13,
+      "before_hotspot_c": 76.66,
+      "after_hotspot_c": 64.39
+    },
+    {
+      "ts": "2026-06-15T12:30:00+00:00",
+      "before_kva": 10.0,
+      "after_kva": 22.0,
+      "before_hotspot_c": 76.6,
+      "after_hotspot_c": 64.34
+    },
+    {
+      "ts": "2026-06-15T12:45:00+00:00",
+      "before_kva": 10.13,
+      "after_kva": 22.13,
+      "before_hotspot_c": 76.66,
+      "after_hotspot_c": 64.39
+    },
+    {
+      "ts": "2026-06-15T13:00:00+00:00",
+      "before_kva": 10.54,
+      "after_kva": 22.54,
+      "before_hotspot_c": 76.82,
+      "after_hotspot_c": 64.53
+    },
+    {
+      "ts": "2026-06-15T13:15:00+00:00",
+      "before_kva": 11.21,
+      "after_kva": 23.21,
+      "before_hotspot_c": 77.1,
+      "after_hotspot_c": 64.76
+    },
+    {
+      "ts": "2026-06-15T13:30:00+00:00",
+      "before_kva": 12.15,
+      "after_kva": 24.15,
+      "before_hotspot_c": 77.48,
+      "after_hotspot_c": 65.08
+    },
+    {
+      "ts": "2026-06-15T13:45:00+00:00",
+      "before_kva": 13.37,
+      "after_kva": 25.37,
+      "before_hotspot_c": 77.98,
+      "after_hotspot_c": 65.5
+    },
+    {
+      "ts": "2026-06-15T14:00:00+00:00",
+      "before_kva": 14.85,
+      "after_kva": 26.85,
+      "before_hotspot_c": 78.59,
+      "after_hotspot_c": 66.02
+    },
+    {
+      "ts": "2026-06-15T14:15:00+00:00",
+      "before_kva": 16.6,
+      "after_kva": 28.6,
+      "before_hotspot_c": 79.3,
+      "after_hotspot_c": 66.61
+    },
+    {
+      "ts": "2026-06-15T14:30:00+00:00",
+      "before_kva": 18.62,
+      "after_kva": 30.62,
+      "before_hotspot_c": 80.13,
+      "after_hotspot_c": 67.31
+    },
+    {
+      "ts": "2026-06-15T14:45:00+00:00",
+      "before_kva": 20.91,
+      "after_kva": 32.91,
+      "before_hotspot_c": 81.07,
+      "after_hotspot_c": 68.1
+    },
+    {
+      "ts": "2026-06-15T15:00:00+00:00",
+      "before_kva": 23.46,
+      "after_kva": 35.46,
+      "before_hotspot_c": 82.12,
+      "after_hotspot_c": 68.98
+    },
+    {
+      "ts": "2026-06-15T15:15:00+00:00",
+      "before_kva": 26.29,
+      "after_kva": 38.29,
+      "before_hotspot_c": 83.28,
+      "after_hotspot_c": 69.96
+    },
+    {
+      "ts": "2026-06-15T15:30:00+00:00",
+      "before_kva": 29.39,
+      "after_kva": 41.39,
+      "before_hotspot_c": 84.55,
+      "after_hotspot_c": 71.02
+    },
+    {
+      "ts": "2026-06-15T15:45:00+00:00",
+      "before_kva": 32.75,
+      "after_kva": 44.75,
+      "before_hotspot_c": 85.93,
+      "after_hotspot_c": 72.18
+    },
+    {
+      "ts": "2026-06-15T16:00:00+00:00",
+      "before_kva": 36.39,
+      "after_kva": 36.39,
+      "before_hotspot_c": 87.42,
+      "after_hotspot_c": 73.43
+    },
+    {
+      "ts": "2026-06-15T16:15:00+00:00",
+      "before_kva": 40.29,
+      "after_kva": 40.29,
+      "before_hotspot_c": 89.02,
+      "after_hotspot_c": 74.78
+    },
+    {
+      "ts": "2026-06-15T16:30:00+00:00",
+      "before_kva": 44.47,
+      "after_kva": 44.47,
+      "before_hotspot_c": 90.73,
+      "after_hotspot_c": 76.21
+    },
+    {
+      "ts": "2026-06-15T16:45:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T17:00:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T17:15:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T17:30:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T17:45:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T18:00:00+00:00",
+      "before_kva": 96.0,
+      "after_kva": 73.92,
+      "before_hotspot_c": 111.86,
+      "after_hotspot_c": 93.96
+    },
+    {
+      "ts": "2026-06-15T18:15:00+00:00",
+      "before_kva": 99.5,
+      "after_kva": 76.61,
+      "before_hotspot_c": 113.29,
+      "after_hotspot_c": 95.16
+    },
+    {
+      "ts": "2026-06-15T18:30:00+00:00",
+      "before_kva": 103.0,
+      "after_kva": 79.31,
+      "before_hotspot_c": 114.73,
+      "after_hotspot_c": 96.37
+    },
+    {
+      "ts": "2026-06-15T18:45:00+00:00",
+      "before_kva": 106.5,
+      "after_kva": 82.0,
+      "before_hotspot_c": 116.16,
+      "after_hotspot_c": 97.57
+    },
+    {
+      "ts": "2026-06-15T19:00:00+00:00",
+      "before_kva": 110.0,
+      "after_kva": 84.7,
+      "before_hotspot_c": 117.6,
+      "after_hotspot_c": 98.78
+    },
+    {
+      "ts": "2026-06-15T19:15:00+00:00",
+      "before_kva": 113.5,
+      "after_kva": 87.39,
+      "before_hotspot_c": 119.03,
+      "after_hotspot_c": 99.6
+    },
+    {
+      "ts": "2026-06-15T19:30:00+00:00",
+      "before_kva": 117.0,
+      "after_kva": 90.09,
+      "before_hotspot_c": 120.47,
+      "after_hotspot_c": 99.6
+    },
+    {
+      "ts": "2026-06-15T19:45:00+00:00",
+      "before_kva": 120.5,
+      "after_kva": 92.78,
+      "before_hotspot_c": 121.91,
+      "after_hotspot_c": 99.6
+    },
+    {
+      "ts": "2026-06-15T20:00:00+00:00",
+      "before_kva": 124.0,
+      "after_kva": 95.48,
+      "before_hotspot_c": 123.34,
+      "after_hotspot_c": 99.6
+    },
+    {
+      "ts": "2026-06-15T20:15:00+00:00",
+      "before_kva": 120.5,
+      "after_kva": 92.78,
+      "before_hotspot_c": 121.91,
+      "after_hotspot_c": 99.6
+    },
+    {
+      "ts": "2026-06-15T20:30:00+00:00",
+      "before_kva": 117.0,
+      "after_kva": 90.09,
+      "before_hotspot_c": 120.47,
+      "after_hotspot_c": 99.6
+    },
+    {
+      "ts": "2026-06-15T20:45:00+00:00",
+      "before_kva": 113.5,
+      "after_kva": 87.39,
+      "before_hotspot_c": 119.03,
+      "after_hotspot_c": 99.6
+    },
+    {
+      "ts": "2026-06-15T21:00:00+00:00",
+      "before_kva": 110.0,
+      "after_kva": 84.7,
+      "before_hotspot_c": 117.6,
+      "after_hotspot_c": 98.78
+    },
+    {
+      "ts": "2026-06-15T21:15:00+00:00",
+      "before_kva": 106.5,
+      "after_kva": 82.0,
+      "before_hotspot_c": 116.16,
+      "after_hotspot_c": 97.57
+    },
+    {
+      "ts": "2026-06-15T21:30:00+00:00",
+      "before_kva": 103.0,
+      "after_kva": 79.31,
+      "before_hotspot_c": 114.73,
+      "after_hotspot_c": 96.37
+    },
+    {
+      "ts": "2026-06-15T21:45:00+00:00",
+      "before_kva": 99.5,
+      "after_kva": 76.61,
+      "before_hotspot_c": 113.29,
+      "after_hotspot_c": 95.16
+    },
+    {
+      "ts": "2026-06-15T22:00:00+00:00",
+      "before_kva": 96.0,
+      "after_kva": 73.92,
+      "before_hotspot_c": 111.86,
+      "after_hotspot_c": 93.96
+    },
+    {
+      "ts": "2026-06-15T22:15:00+00:00",
+      "before_kva": 92.5,
+      "after_kva": 71.23,
+      "before_hotspot_c": 110.42,
+      "after_hotspot_c": 92.75
+    },
+    {
+      "ts": "2026-06-15T22:30:00+00:00",
+      "before_kva": 89.0,
+      "after_kva": 68.53,
+      "before_hotspot_c": 108.99,
+      "after_hotspot_c": 91.55
+    },
+    {
+      "ts": "2026-06-15T22:45:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T23:00:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T23:15:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T23:30:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    },
+    {
+      "ts": "2026-06-15T23:45:00+00:00",
+      "before_kva": 48.0,
+      "after_kva": 48.0,
+      "before_hotspot_c": 92.18,
+      "after_hotspot_c": 77.43
+    }
+  ]
+}

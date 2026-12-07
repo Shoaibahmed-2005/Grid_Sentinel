@@ -1,0 +1,26 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Node / Web
+web/node_modules/
+web/dist/
+.vite/
+
+# Mobile / Flutter
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins*
+
+# Generated simulation data & secrets
+sim/data/*.parquet
+.env
+*.log
+.DS_Store
+Thumbs.db

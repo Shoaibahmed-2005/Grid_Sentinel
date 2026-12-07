@@ -1,0 +1,42 @@
+[
+  {
+    "consumer_id": "KSN1001",
+    "pole_id": "P-12",
+    "dt_id_gis": "DT-0457",
+    "phase_gis": "Y",
+    "dt_id_inferred": "DT-0457",
+    "phase_inferred": "R",
+    "map_confidence": 0.42,
+    "gis_status": "auto_corrected"
+  },
+  {
+    "consumer_id": "KSN1004",
+    "pole_id": "P-12",
+    "dt_id_gis": "DT-0457",
+    "phase_gis": "R",
+    "dt_id_inferred": "DT-0457",
+    "phase_inferred": "R",
+    "map_confidence": 0.48,
+    "gis_status": "matched"
+  },
+  {
+    "consumer_id": "KSN1007",
+    "pole_id": "P-12",
+    "dt_id_gis": "DT-0457",
+    "phase_gis": "B",
+    "dt_id_inferred": "DT-0457",
+    "phase_inferred": "R",
+    "map_confidence": 0.39,
+    "gis_status": "auto_corrected"
+  },
+  {
+    "consumer_id": "KSN1008",
+    "pole_id": "P-14",
+    "dt_id_gis": "DT-0458",
+    "phase_gis": "R",
+    "dt_id_inferred": "DT-0457",
+    "phase_inferred": "R",
+    "map_confidence": 0.14,
+    "gis_status": "field_check"
+  }
+]
