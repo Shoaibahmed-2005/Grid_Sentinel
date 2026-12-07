@@ -171,6 +171,12 @@ def optimise_phase_rebalance(
 
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = 2.0
+    # Single worker + fixed seed: CP-SAT's portfolio search is otherwise
+    # non-deterministic across machines with different core counts, so the same
+    # DT produced a different plan locally and on the deployment. A demo that
+    # shows different numbers each time it is run is not a demo.
+    solver.parameters.num_search_workers = 1
+    solver.parameters.random_seed = 42
     status = solver.Solve(model)
 
     moves = []
