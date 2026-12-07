@@ -316,8 +316,15 @@ def optimise_load_shift(
                 total_red += eff_kw
 
     post_dr = post_rebalance_kva.copy()
-    if evening_slots and total_red > 0:
-        post_dr[evening_slots] = np.maximum(0.0, post_dr[evening_slots] - total_red)
+    if total_red > 0:
+        # Apply the shifted load across every slot that is actually over the
+        # target, not just the nominal evening window. A demand-response event
+        # is called for the duration of the overload; clipping it to 18:00-23:00
+        # left the shoulder slots untouched and they became the new peak.
+        window = post_rebalance_kva > target_kva
+        if evening_slots:
+            window[evening_slots] = True
+        post_dr[window] = np.maximum(0.0, post_dr[window] - total_red)
 
     return {
         "selected_homes": selected,

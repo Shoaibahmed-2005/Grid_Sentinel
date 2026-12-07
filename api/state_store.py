@@ -1,6 +1,7 @@
 """In-memory + analytics-backed state store for GridSentinel API & Demo Director."""
 from __future__ import annotations
 
+import zlib
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
@@ -9,6 +10,40 @@ from analytics.optimiser import build_action_plan
 from analytics.thermal import run_thermal_model
 from api.alerts import render_consumer_alert
 from sim.network_gen import generate_circle_topology
+
+_IST_HR = ((np.arange(96) / 4.0) + 5.5) % 24.0
+
+# Flat-topped evening window centred 20:30, effectively 18:00-23:00.
+EVENING_PLATEAU = np.exp(-0.5 * (((_IST_HR - 20.5) / 2.8) ** 6))
+
+
+def phase_shares(imbalance_pct: float) -> tuple[float, float, float]:
+    """Split total DT load across R/Y/B so that the worst phase deviates from the
+    3-phase mean by exactly ``imbalance_pct``.
+
+    The dashboard, the Phase Balance bars and the optimiser all read their
+    "before" numbers from this one function, so they can never disagree.
+    R is the overloaded phase (the demo story), B the lightest.
+    """
+    i = max(0.0, float(imbalance_pct)) / 100.0
+    r = (1.0 + i) / 3.0
+    y = (1.0 - 0.38 * i) / 3.0
+    b = (1.0 - 0.62 * i) / 3.0
+    return r, y, b
+
+
+def consumer_weight(consumer_id: str) -> float:
+    """Deterministic heavy-tailed per-home load weight (mean ~1.0).
+
+    Real streets are not uniform: a home with an AC and an EV charger draws
+    several times what a one-fan home draws. The optimiser needs that spread,
+    otherwise every connection looks identical and "minimum moves" is
+    meaningless. Derived from the consumer id so it is stable across restarts.
+    """
+    h = zlib.crc32(consumer_id.encode("utf-8"))
+    u = ((h % 100_000) / 100_000.0)
+    # Inverse-ish lognormal shape: most homes near 0.7-1.1, a thin tail to ~3x.
+    return float(0.55 + 2.6 * (u ** 2.6))
 
 
 class GridSentinelStore:
@@ -36,7 +71,7 @@ class GridSentinelStore:
                     "Ambient +4.2 °C above seasonal normal",
                     "30% rooftop PV bunched on R-phase",
                 ]
-                rec = "Rebalance 6 connections R -> B + Evening load-shift"
+                rec = "Rebalance 5 connections R -> B + Evening load-shift"
             elif dt_id == "DT-0912":
                 score, band, pct, imb, hs, rev = 81.2, "red", 114.6, 7.2, 109.1, 0
                 drivers = [
@@ -82,9 +117,9 @@ class GridSentinelStore:
                 "imbalance_pct": imb,
                 "hotspot_c": hs,
                 "reverse_flow_min": rev,
-                "kva_r": round(kva * (pct / 100.0) * (0.44 if imb > 20 else 0.34), 1),
-                "kva_y": round(kva * (pct / 100.0) * (0.31 if imb > 20 else 0.33), 1),
-                "kva_b": round(kva * (pct / 100.0) * (0.25 if imb > 20 else 0.33), 1),
+                "kva_r": round(kva * (pct / 100.0) * phase_shares(imb)[0], 1),
+                "kva_y": round(kva * (pct / 100.0) * phase_shares(imb)[1], 1),
+                "kva_b": round(kva * (pct / 100.0) * phase_shares(imb)[2], 1),
                 "i_neutral": round(imb * 1.28, 1),
                 "ageing_factor": round(2.0 ** ((hs - 98.0) / 6.0) / 4.4, 2) if hs > 98 else 0.4,
                 "lol_min_today": round(1440.0 * (2.0 ** ((hs - 98.0) / 6.0)) * 0.23, 1),
@@ -115,6 +150,8 @@ class GridSentinelStore:
 
         for dt_id, d in self.dts.items():
             d["consumer_count"] = len(self.consumers_by_dt.get(dt_id, []))
+
+        self.recompute_thermal()
 
         self.work_orders: dict[str, dict] = {
             "WO-2290": {
@@ -166,6 +203,75 @@ class GridSentinelStore:
             "details": details or {},
         })
 
+    def dt_load_shape(self, d: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Net 24-h kVA profile, PV profile and ambient for one DT.
+
+        Single source of truth shared by the DT detail chart and the headline
+        hot-spot on the inspector card, so the two can never disagree.
+        """
+        rating = float(d["kva_rating"])
+        # pct_rating already carries the post-fix loading once a work order is
+        # completed, so it is the peak multiplier in both states. Applying an
+        # extra 0.77 here double-counted the rebalance and made the chart
+        # disagree with the card.
+        peak_mult = d["pct_rating"] / 100.0
+        pv_peak = rating * (0.42 if d["reverse_flow_min"] > 60 else 0.25)
+        ist_hr = ((np.arange(96) / 4.0) + 5.5) % 24.0
+        pv_arr = np.where(
+            (ist_hr >= 7.0) & (ist_hr <= 17.5),
+            pv_peak * np.maximum(0.0, 1.0 - ((ist_hr - 12.2) / 4.5) ** 2),
+            0.0,
+        )
+        # Indian residential evening peak is a 18:00-23:00 plateau (AC + cooking
+        # + lighting), not a 2-hour spike. A flat-topped super-Gaussian keeps the
+        # oil near steady state across the window, which is what actually drives
+        # hot-spot and ageing -- and it matches the evening_slots the optimiser
+        # already works over.
+        gross_arr = rating * (
+            0.42
+            + 0.16 * np.exp(-0.5 * ((ist_hr - 7.5) / 1.5) ** 2)
+            + (peak_mult - 0.42) * EVENING_PLATEAU
+        )
+        amb_arr = 32.0 + 6.0 * np.sin(2 * np.pi * (ist_hr - 9.0) / 24.0)
+        return np.maximum(0.0, gross_arr - pv_arr), pv_arr, amb_arr
+
+    def recompute_thermal(self) -> None:
+        """Derive each DT's headline hot-spot and ageing from the IEC 60076-7
+        model instead of carrying hand-written constants.
+
+        Vectorised across all 120 DTs in one solver call (~30 ms), so it is
+        cheap enough to re-run on every Demo Director reset.
+        """
+        ids = list(self.dts)
+        if not ids:
+            return
+        by_preset: dict[str, list[str]] = {}
+        for dt_id in ids:
+            by_preset.setdefault(self.dts[dt_id].get("design_std", "IS1180"), []).append(dt_id)
+
+        for preset, group in by_preset.items():
+            nets, ambs, ratings = [], [], []
+            for dt_id in group:
+                d = self.dts[dt_id]
+                net, _pv, amb = self.dt_load_shape(d)
+                nets.append(net)
+                ambs.append(amb)
+                ratings.append(float(d["kva_rating"]))
+            net_m = np.stack(nets, axis=1)
+            amb_m = np.stack(ambs, axis=1)
+            rat_v = np.array(ratings, dtype=float)
+            # P90 forecast branch: the card quotes the 24-h predicted worst case,
+            # matching the hotspot_p90 trace drawn on the detail chart.
+            th = run_thermal_model((net_m * 1.08) / rat_v, amb_m + 1.5, preset_name=preset)
+            hs_max = np.max(th["hotspot_c"], axis=0)
+            ag_max = np.max(th["ageing_v"], axis=0)
+            ag_mean = np.mean(th["ageing_v"], axis=0)
+            for j, dt_id in enumerate(group):
+                d = self.dts[dt_id]
+                d["hotspot_c"] = round(float(hs_max[j]), 1)
+                d["ageing_factor"] = round(float(ag_max[j]), 2)
+                d["lol_min_today"] = round(float(ag_mean[j]) * 1440.0, 1)
+
     def get_dt_series(self, dt_id: str) -> list[dict]:
         d = self.dts[dt_id]
         rating = float(d["kva_rating"])
@@ -173,15 +279,7 @@ class GridSentinelStore:
         cur_step = int((self.sim_clock - base_day).total_seconds() // 900)
         cur_step = max(0, min(95, cur_step))
 
-        peak_mult = (d["pct_rating"] / 100.0) if not d["rebalanced"] else min(0.95, (d["pct_rating"] / 100.0) * 0.77)
-        pv_peak = rating * (0.42 if d["reverse_flow_min"] > 60 else 0.25)
-
-        idx_hr = np.arange(96) / 4.0
-        ist_hr = (idx_hr + 5.5) % 24.0
-        pv_arr = np.where((ist_hr >= 7.0) & (ist_hr <= 17.5), pv_peak * np.maximum(0.0, 1.0 - ((ist_hr - 12.2) / 4.5) ** 2), 0.0)
-        gross_arr = rating * (0.42 + 0.16 * np.exp(-0.5 * ((ist_hr - 7.5) / 1.5) ** 2) + (peak_mult - 0.42) * np.exp(-0.5 * ((ist_hr - 20.0) / 1.8) ** 2))
-        net_arr = gross_arr - pv_arr
-        amb_arr = 32.0 + 6.0 * np.sin(2 * np.pi * (ist_hr - 9.0) / 24.0)
+        net_arr, pv_arr, amb_arr = self.dt_load_shape(d)
         th = run_thermal_model(np.maximum(0.0, net_arr) / rating, amb_arr, preset_name=d.get("design_std", "IS1180"))
         th_p90 = run_thermal_model(np.maximum(0.0, net_arr * 1.08) / rating, amb_arr + 1.5, preset_name=d.get("design_std", "IS1180"))
 
@@ -213,10 +311,46 @@ class GridSentinelStore:
         midday_slots = [t for t in range(96) if 11.0 <= ist_hr[t] < 15.0]
 
         rating = float(d["kva_rating"])
-        scale = (d["pct_rating"] / 100.0) * rating * 0.95 / max(1, len(cons))
-        shape = 0.42 + 0.72 * np.exp(-0.5 * ((ist_hr - 20.0) / 1.8) ** 2)
-        cons_kw = np.outer(shape, np.full(len(cons), scale))
-        ambient = 33.0 + 5.0 * np.sin(2 * np.pi * (ist_hr - 9.0) / 24.0)
+
+        # Same evening plateau the detail chart uses, normalised so its maximum
+        # is exactly 1.0. The peak of the reconstructed profile therefore equals
+        # the DT's published pct_rating instead of overshooting it.
+        shape = 0.42 + 0.72 * EVENING_PLATEAU
+        shape = shape / float(np.max(shape))
+
+        # Total kW at the evening peak that reproduces the DT's published
+        # loading (build_action_plan converts kW -> kVA with pf 0.95).
+        peak_kw = (d["pct_rating"] / 100.0) * rating * 0.95
+
+        # Split that total across R/Y/B using the same helper the dashboard
+        # cards use, then distribute each phase's share over the homes actually
+        # sitting on it, weighted by their individual size.
+        shares = dict(zip(("R", "Y", "B"), phase_shares(d["imbalance_pct"])))
+        weights = np.array([consumer_weight(c["id"]) for c in cons], dtype=float)
+        phase_of = [(c.get("phase_inferred") or c.get("phase_gis") or "R") for c in cons]
+
+        cons_peak_kw = np.zeros(len(cons), dtype=float)
+
+        # Three-phase consumers sit on all three phases at once; give them their
+        # pro-rata slice of the total first, then take it off each phase target.
+        tri_idx = [i for i, ph in enumerate(phase_of) if ph == "3P"]
+        tri_kw = 0.0
+        if tri_idx and weights.sum() > 0:
+            tri_kw = peak_kw * float(weights[tri_idx].sum() / weights.sum())
+            for i in tri_idx:
+                cons_peak_kw[i] = tri_kw * float(weights[i] / weights[tri_idx].sum())
+
+        for ph in ("R", "Y", "B"):
+            idx = [i for i, p_ in enumerate(phase_of) if p_ == ph]
+            if not idx:
+                continue
+            target_kw = max(0.0, shares[ph] * peak_kw - tri_kw / 3.0)
+            w_sum = float(weights[idx].sum()) or 1.0
+            for i in idx:
+                cons_peak_kw[i] = target_kw * float(weights[i]) / w_sum
+
+        cons_kw = np.outer(shape, cons_peak_kw)
+        ambient = 32.0 + 6.0 * np.sin(2 * np.pi * (ist_hr - 9.0) / 24.0)
 
         plan = build_action_plan(
             dt_meta=d,
@@ -227,6 +361,24 @@ class GridSentinelStore:
             evening_slots=evening_slots,
             midday_slots=midday_slots,
         )
+
+        # Keep the DT card's recommended action in step with what the optimiser
+        # actually returned, so the headline on the map and the headline on the
+        # plan chart can never contradict each other.
+        n_moves = len(plan["rebalance_moves"])
+        if n_moves:
+            to_phase = max(
+                {"R", "Y", "B"},
+                key=lambda ph: sum(1 for m in plan["rebalance_moves"] if m["to_phase"] == ph),
+            )
+            from_phase = max(
+                {"R", "Y", "B"},
+                key=lambda ph: sum(1 for m in plan["rebalance_moves"] if m["from_phase"] == ph),
+            )
+            suffix = " + Evening load-shift" if plan["load_shift_homes"] else ""
+            d["recommended_action"] = (
+                f"Rebalance {n_moves} connections {from_phase} -> {to_phase}{suffix}"
+            )
         return plan
 
     def complete_and_verify_workorder(self, wo_id: str, photo_url: str | None = None, gps_lat: float | None = None, gps_lon: float | None = None) -> dict:
@@ -246,13 +398,13 @@ class GridSentinelStore:
         d["rebalanced"] = True
         d["imbalance_pct"] = 6.4
         d["pct_rating"] = 95.2
-        d["hotspot_c"] = 97.4
         d["i_neutral"] = 7.8
         d["kva_r"] = round(d["kva_rating"] * 0.32, 1)
         d["kva_y"] = round(d["kva_rating"] * 0.32, 1)
         d["kva_b"] = round(d["kva_rating"] * 0.31, 1)
         d["risk_score"] = 24.5
         d["band"] = "green"
+        self.recompute_thermal()
         d["drivers"] = ["Rebalanced & verified (<10% imbalance)"]
         d["recommended_action"] = "Monitor"
         return wo
